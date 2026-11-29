@@ -31,10 +31,8 @@ static std::string tid_str(uint64_t t) {
 
 bool is_supported_title(uint64_t t) {
     uint64_t base = t & ~0xFFFull;
-    return base == 0x01005CA01580E000ull  // US
-        || base == 0x01004B10157F2000ull  // EU
-        || base == 0x0100B880154FC000ull  // JP
-        || base == 0x01006BB00C6F0000ull; // Asia
+    return base == 0x010079B00877E000ull  // Attack on Titan 2 US / EU
+        || base == 0x0100C1E005E14000ull; // Attack on Titan 2 JP
 }
 
 bool is_supported_build(const char* id) {
@@ -110,7 +108,7 @@ int run(int nsp_fd, const std::string& nsp_name, const std::string& keys, const 
     if (tfd >= 0) close(tfd);
     if (!game) return fail(err);
     if (!is_supported_title(game->title_id()))
-        return fail("unsupported Title ID: " + tid_str(game->title_id()) + " (expected Attack on Titan 2 US, EU, JP, or Asia)");
+        return fail("unsupported Title ID: " + tid_str(game->title_id()) + " (expected Attack on Titan 2)");
     auto main_it = game->exefs().find("main");
     if (main_it == game->exefs().end() || main_it->second.size() < 0x48) return fail("the game file has no main");
     char id[17];
