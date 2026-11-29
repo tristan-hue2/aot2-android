@@ -387,6 +387,11 @@ void load_modules(const ModuleInfo* const* mods, size_t count, const std::string
             }
             const Symbol& s = mi->symbols[r.sym];
             uint64_t target = 0;
+            if (std::strcmp(s.name, "__rel_dyn_start") == 0 || std::strcmp(s.name, "__rel_dyn_end") == 0 ||
+                std::strcmp(s.name, "__rel_plt_start") == 0 || std::strcmp(s.name, "__rel_plt_end") == 0) {
+                *slot = lm.base + s.value + uint64_t(r.addend);
+                continue;
+            }
             if (s.type == 2 || s.imported) {
                 if (hle_lookup(s.name) && !recompiled_only(s.name)) {
                     target = hle_address(s.name);
