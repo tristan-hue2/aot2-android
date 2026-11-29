@@ -225,7 +225,7 @@ void boot() {
             have += hex;
         }
         const char* known_builds[] = {
-            "708BCACA873EA32B", "B78A03E489E5BD92", "6E1F4CAE92A28C91", "2F2253ACD6BE5D87"
+            "5B6EFBE4C4B7AB6C", want
         };
         bool known = false;
         for (const char* k : known_builds) {
