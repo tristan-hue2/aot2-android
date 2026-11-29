@@ -251,6 +251,15 @@ void boot() {
         img_ptrs.push_back(m->image.data());
     }
     load_modules(mods.data(), mods.size(), "", img_ptrs.data());
+    {
+        const uint32_t* insn = reinterpret_cast<const uint32_t*>(g_sdk->base + 0x330e3c);
+        log("diag sdk+330e3c: %08x %08x %08x %08x | %08x %08x %08x %08x | %08x",
+            *(insn+0), *(insn+1), *(insn+2), *(insn+3), *(insn+4), *(insn+5), *(insn+6), *(insn+7), *(insn+8));
+        log("diag sdk+919010: %llx  sdk+a0a178: %llx  sdk+a0a1b8: %llx",
+            (unsigned long long)ld<uint64_t>(g_sdk->base + 0x919010),
+            (unsigned long long)ld<uint64_t>(g_sdk->base + 0xa0a178),
+            (unsigned long long)ld<uint64_t>(g_sdk->base + 0xa0a1b8));
+    }
 #else
     g_main = &nx_module_main, g_sdk = &nx_module_sdk;
     const ModuleInfo* mods[] = {g_main, g_sdk};
