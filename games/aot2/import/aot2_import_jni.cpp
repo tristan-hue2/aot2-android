@@ -31,7 +31,8 @@ static std::string tid_str(uint64_t t) {
 
 bool is_supported_title(uint64_t t) {
     uint64_t base = t & ~0xFFFull;
-    return base == 0x010079B00877E000ull  // Attack on Titan 2 US / EU
+    return base == 0x0100F6C00641C000ull  // Attack on Titan 2 (Your Dump)
+        || base == 0x010079B00877E000ull  // Attack on Titan 2 US / EU
         || base == 0x0100C1E005E14000ull; // Attack on Titan 2 JP
 }
 

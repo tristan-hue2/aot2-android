@@ -11,7 +11,7 @@
 
 namespace nx {
 
-const game::Info game::kInfo = {"aot2", "Attack on Titan 2", 0x010079B00877E000ull, "io.github.aot2recomp",
+const game::Info game::kInfo = {"aot2", "Attack on Titan 2", 0x0100F6C00641C000ull, "io.github.aot2recomp",
                                 "private/aot2", 0, ""};
 
 namespace {
