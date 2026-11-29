@@ -400,6 +400,7 @@ void load_modules(const ModuleInfo* const* mods, size_t count, const std::string
             if (!target && !s.imported) target = lm.base + s.value;
             if (!target) {
                 // Unresolved: functions get a logging stub; data stays null.
+                log("unresolved: %s: %s (type=%u, reloc=%u, off=0x%llx)", mi->name, s.name, s.type, r.type, (unsigned long long)r.offset);
                 if (s.type == 2 || s.type == 0) target = hle_address(s.name);
                 missing++;
             }
