@@ -392,8 +392,12 @@ long extract_shaders(const nxi::GameImage& game, const std::string& out_dir,
         make_dir(out_dir);
         std::set<std::string> seen;
         long total = 0;
-        const auto& rom = game.romfs();
-        const int steps = int(rom.size()) + 1;
+
+        const nxi::GameImage::Entry* linkdata = game.find("LINKDATA.BIN");
+        if (!linkdata) linkdata = game.find("linkdata.bin");
+        if (!linkdata) linkdata = game.find("ROM/LINKDATA.BIN");
+
+        const int steps = linkdata ? 2 : 1;
         int step = 0;
         if (progress) progress(step++, steps);
 
@@ -407,20 +411,21 @@ long extract_shaders(const nxi::GameImage& game, const std::string& out_dir,
         }
         total += extract("exefs", combined, false, out_dir, seen);
 
-        constexpr size_t kChunk = 64u * 1024u * 1024u;
-        constexpr size_t kStep = 63u * 1024u * 1024u;
-        std::vector<uint8_t> buf;
-        int grp = 0;
-        for (const auto& e : rom) {
+        if (linkdata) {
             if (progress) progress(step++, steps);
-            for (uint64_t pos = 0; pos < e.size; pos += kStep) {
-                size_t want = size_t(std::min<uint64_t>(kChunk, e.size - pos));
+            constexpr size_t kChunk = 64u * 1024u * 1024u;
+            constexpr size_t kStep = 63u * 1024u * 1024u;
+            std::vector<uint8_t> buf;
+            int grp = 0;
+            for (uint64_t pos = 0; pos < linkdata->size; pos += kStep) {
+                size_t want = size_t(std::min<uint64_t>(kChunk, linkdata->size - pos));
                 buf.resize(want);
-                if (game.read(e, pos, buf.data(), want) != want) break;
+                if (game.read(*linkdata, pos, buf.data(), want) != want) break;
                 total += extract("rom_" + std::to_string(grp++), buf, false, out_dir, seen);
-                if (pos + want >= e.size) break;
+                if (pos + want >= linkdata->size) break;
             }
         }
+
         if (progress) progress(steps, steps);
         return total;
     } catch (const Fail& e) {
