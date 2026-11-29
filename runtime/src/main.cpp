@@ -197,6 +197,7 @@ void boot() {
         } else if (name == "main" || name == "sdk") {
             // Only main and sdk come from base game. Base game subsdk0 is the Switch Tegra NVN driver and must not be loaded.
             if (image) {
+                for (const auto& kv : image->exefs()) log("exefs entry: %s (%zu bytes)", kv.first.c_str(), kv.second.size());
                 auto it = image->exefs().find(name);
                 if (it != image->exefs().end()) {
                     auto m = nce::load_nso_bytes(it->second, std::string("ExeFS/") + name, name, base, error);
