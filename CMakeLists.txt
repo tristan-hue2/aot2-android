@@ -284,6 +284,15 @@ if(ANDROID AND NX_GAME STREQUAL "p5r")
     target_link_options(p5rimport PRIVATE -Wl,-z,max-page-size=16384)
 endif()
 
+if(ANDROID AND NX_GAME STREQUAL "aot2")
+    add_library(aot2import SHARED games/aot2/import/aot2_import_jni.cpp games/aot2/import/aot2_shaders.cpp
+        "${NX_IMPORTER_DIR}/nximport.cpp" "${NX_IMPORTER_DIR}/nxcrypto.cpp")
+    target_include_directories(aot2import PRIVATE "${NX_IMPORTER_DIR}" games/aot2/import)
+    target_compile_options(aot2import PRIVATE -O2 -fvisibility=hidden -march=armv8-a+crypto)
+    target_link_libraries(aot2import PRIVATE log dl)
+    target_link_options(aot2import PRIVATE -Wl,-z,max-page-size=16384)
+endif()
+
 # NX_RELEASE: the runtime and the game's glue only (the recompiled game code does not change with it).
 if(NX_RELEASE)
     target_compile_definitions(${NX_GAME} PRIVATE NX_RELEASE)
