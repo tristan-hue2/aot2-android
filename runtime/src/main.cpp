@@ -194,7 +194,7 @@ void boot() {
             auto m = nce::load_nso(mod_file, name, base, error);
             if (m) nso.push_back(std::move(m));
             else log("nce: error loading mod %s: %s", mod_file.c_str(), error.c_str());
-        } else if (name == "main" || name == "sdk") {
+        } else if (name == "main" || name == "sdk" || name == "subsdk1") {
             // Only main and sdk come from base game. Base game subsdk0 is the Switch Tegra NVN driver and must not be loaded.
             if (image) {
                 for (const auto& kv : image->exefs()) log("exefs entry: %s (%zu bytes)", kv.first.c_str(), kv.second.size());
