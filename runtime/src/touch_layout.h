@@ -29,7 +29,7 @@ bool touch_mirrored();
 float touch_opacity_scale();
 // The button under (x, y) (0..1 across the screen; aspect = width / height), or 0.
 uint64_t touch_hit(float x, float y, float aspect);
-// The other half of the screen (not the stick's), where no button is, drags the right stick (P5R: the camera).
+// The other half of the screen (not the stick's), where no button is, drags the right stick (AOT2: the camera).
 bool touch_right_stick();
 constexpr float kStickRing = 0.12f;  // the stick ring's radius at rest, a fraction of the screen height
 // Where the stick's ring is drawn at rest (x, y across the screen, r a fraction of its height). The left stick takes

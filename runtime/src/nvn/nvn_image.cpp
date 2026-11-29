@@ -77,7 +77,7 @@ struct StorageKey {
 };
 std::map<StorageKey, std::weak_ptr<GpuImage>> g_live_images;
 
-// NX_HUD_1080=1 (games turn it on, P5R by default): a plain 2D 1280x720 render target (COMPRESSIBLE, flags 8: P5R's
+// NX_HUD_1080=1 (games turn it on, AOT2 by default): a plain 2D 1280x720 render target (COMPRESSIBLE, flags 8: AOT2's
 // are 0xc, its window textures 0xd), not pitch-linear (the CPU writes those), one level and sample.
 bool hud_1080_texture(const Texture& t) {
     static const bool on = [] {
@@ -114,7 +114,7 @@ bool low_3d_on() {
 
 bool low_3d_texture(const Texture& t) {
     if (!low_3d_on() || t.stride) return false;
-    // P5R 3D scene render targets (960x540) and post-process chain targets (480x270, 240x135) in handheld mode
+    // AOT2 3D scene render targets (960x540) and post-process chain targets (480x270, 240x135) in handheld mode
     if (t.target == 1 && t.levels <= 1 && t.samples <= 1) {
         if ((t.width == 960 && t.height == 540) ||
             (t.width == 480 && t.height == 270) ||
@@ -146,7 +146,7 @@ GpuImage* image_of(uint64_t guest) {
                 if (++shares % 1000 == 1) log("nvn/vk: %llu textures shared an image with another", (unsigned long long)shares);
                 t->image = shared;
                 // A CPU-written (pitch-linear) texture made again over memory another live object still covers: the
-                // image holds what that one uploaded, the memory may hold more. P5R makes a texture per film picture
+                // image holds what that one uploaded, the memory may hold more. AOT2 makes a texture per film picture
                 // over a ring of six NV12 buffers; when the previous object over a buffer was not finalized yet, the
                 // new picture's luma was never uploaded and the film showed the picture of six frames before for one
                 // or two frames (its stutter, 21% of the frames on the Adreno 610). NX_SHARE_KEEP=1: as before.
@@ -268,8 +268,8 @@ GpuImage* image_of(uint64_t guest) {
         VkFormatProperties fp{};
         p_vkGetPhysicalDeviceFormatProperties(vk_physical(), ci.format, &fp);
         // NX_IMAGE_STORAGE=0: no colour image can be a storage image. STORAGE usage turns Adreno's framebuffer
-        // compression (UBWC) off for the image, and some games never bind one (P5R: "storage image 0" in the pool
-        // peaks; games/p5r/game.cpp makes it its default). A storage view of such an image gets the dummy (logged).
+        // compression (UBWC) off for the image, and some games never bind one (AOT2: "storage image 0" in the pool
+        // peaks; games/aot2/game.cpp makes it its default). A storage view of such an image gets the dummy (logged).
         static const bool no_storage = [] {
             const char* e = std::getenv("NX_IMAGE_STORAGE");
             return e && e[0] == '0';

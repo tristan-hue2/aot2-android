@@ -178,7 +178,7 @@ void bind_vertex_streams(VkCommandBuffer cb, uint32_t used_mask, const Upload* s
     }
 }
 
-// No colour image behind any of the targets' colour slots: P5R binds its shadow maps with two empty colour slots.
+// No colour image behind any of the targets' colour slots: AOT2 binds its shadow maps with two empty colour slots.
 bool depth_only(const Targets& t) {
     for (uint32_t k = 0; k < t.color_count; k++)
         if (t.colors[k]) return false;
@@ -299,7 +299,7 @@ void begin_rendering(VkCommandBuffer cb, const Targets& t) {
     } else {
         dimg = nullptr;
     }
-    if (dimg && depth_only(t)) {  // depth-only targets (P5R: its shadow maps), once each
+    if (dimg && depth_only(t)) {  // depth-only targets (AOT2: its shadow maps), once each
         static std::vector<const GpuImage*> seen;
         if (seen.size() < 32 && std::find(seen.begin(), seen.end(), dimg) == seen.end()) {
             seen.push_back(dimg);
@@ -457,7 +457,7 @@ void vertex_read_barrier(VkCommandBuffer cb, const ShaderInfo* vs) {
 }  // namespace
 
 // NX_SHADOWS=0 (the launcher's "Sombras: desactivadas"): no draws into shadow maps, the square depth-only targets of
-// 512 or more (P5R: 2048 and 1024, D32). Their clears stay: the maps say "lit" everywhere.
+// 512 or more (AOT2: 2048 and 1024, D32). Their clears stay: the maps say "lit" everywhere.
 bool shadow_draw_skipped(const Targets& t) {
     static const bool s_shadows_off = [] {
         const char* e = std::getenv("NX_SHADOWS");
@@ -604,7 +604,7 @@ void restart_stats(uint32_t mode, const Cmd& c) {
     }
 }
 
-// Pitch-linear render targets (a texture with a stride) are read by the CPU in place: P5R draws a depth pyramid
+// Pitch-linear render targets (a texture with a stride) are read by the CPU in place: AOT2 draws a depth pyramid
 // (R32F, 480x270 down to 15x9, flags 0x44) that nothing samples, and its occlusion culling reads it from guest memory
 // (main+fdd6e0); with only the Vulkan image written, the CPU read stale bytes (zeros, another picture's texels) as
 // depths, took far buildings for hidden and left them out for whole seconds (the Yongen-Jaya pop-ins, PROGRESO 72).
@@ -1446,7 +1446,7 @@ bool draw(VkCommandBuffer cb, const Targets& t, uint32_t mode, bool indexed, con
             g_bound.has_index = true, g_bound.index = in.index, g_bound.index_type = in.index_type, g_state_set++;
         }
         bool q = zero_draws_on() && zero_draws_begin(cb, vs->hash + " " + (fs ? fs->hash : std::string("-")));
-        const int32_t oq = occlusion_query_begin(cb);  // P5R's occlusion culling (nvn_occlusion.cpp)
+        const int32_t oq = occlusion_query_begin(cb);  // AOT2's occlusion culling (nvn_occlusion.cpp)
         if (!occlusion_draw(cb, true, count, uint32_t(std::max(1, c.i[3])), 0, c.i[1], uint32_t(c.i[2])))
             p_vkCmdDrawIndexed(cb, count, uint32_t(std::max(1, c.i[3])), 0, c.i[1], uint32_t(c.i[2]));
         occlusion_query_end(cb, oq);
@@ -1491,7 +1491,7 @@ bool draw(VkCommandBuffer cb, const Targets& t, uint32_t mode, bool indexed, con
 
 }  // namespace
 
-// A game that knows nobody reads its linear targets for a while pauses their copies (P5R: during films, whose
+// A game that knows nobody reads its linear targets for a while pauses their copies (AOT2: during films, whose
 // screen hides the 3D its culling serves; ~1.5 ms of the render thread per frame on the Adreno 610).
 void linear_write_back_pause(bool paused) { g_linear_paused.store(paused, std::memory_order_relaxed); }
 
@@ -1582,7 +1582,7 @@ void draw_end_submit() {  // after the submit's fence: compute results to guest 
 }
 
 // The linear targets' copies (linear_targets_write_back): unlike compute results, which the next submits may read and
-// are waited for, the CPU reads them frames later (P5R's culling), so they land when the submit retires on its own
+// are waited for, the CPU reads them frames later (AOT2's culling), so they land when the submit retires on its own
 // and the pipeline never waits for them: waited for, they cost the 3D title 11.5 -> 9.8 fps on the Adreno 610.
 std::vector<WriteBack> draw_take_late_write_backs() {
     std::vector<WriteBack> v;
@@ -1695,7 +1695,7 @@ bool pass_open() { return g_rendering; }
 // A layout change (and the clear or upload after it) about to be recorded while a pass is open in the same command
 // buffer: Vulkan allows neither inside a render pass instance (VUID-vkCmdPipelineBarrier-None-07889,
 // VUID-vkCmdClearColorImage-renderpass). Textures made or first filled while the draw's descriptor sets are built
-// (sampled_ready said ready, ensure_contents then cleared it; a new dummy) did it on P5R's title, and the PowerVR
+// (sampled_ready said ready, ensure_contents then cleared it; a new dummy) did it on AOT2's title, and the PowerVR
 // driver crashed at the pass's vkCmdEndRenderPass. The pass ends first; the draw begins a new one.
 void pass_end_for_transfer(VkCommandBuffer cb) {
     if (!g_rendering || cb != g_pass_cb) return;

@@ -1,4 +1,4 @@
-// The player's NSP or XCI used in place, without extracting it (the P5R port reads its game from it): the base
+// The player's NSP or XCI used in place, without extracting it (the AOT2 port reads its game from it): the base
 // program's ExeFS files, and its RomFS decrypted on the fly at each read. The RomFS is not hash-checked here (the
 // import checks the dump once); the ExeFS is. Reads are thread safe (pread, no shared buffers). The base game only: an
 // update is not applied. Built from the importer's own pieces (nximport.cpp).

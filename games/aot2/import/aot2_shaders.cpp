@@ -1,3 +1,4 @@
+#include <zlib.h>
 // aot2_shaders.h. The formats, as games/aot2/tools/cpk.py, gsc_shaders.py and tools/maxwell/exefs_shaders.py read them.
 #include "aot2_shaders.h"
 
@@ -386,6 +387,42 @@ long extract(const std::string& group, const std::vector<uint8_t>& data, bool gs
 
 }  // namespace
 
+static void collect_romfs_files(const nxi::GameImage& game, const std::string& dir,
+                               std::vector<std::pair<std::string, nxi::GameImage::Entry>>& out) {
+    for (const auto& item : game.list(dir)) {
+        std::string full = dir.empty() ? item.first : (dir + "/" + item.first);
+        if (item.second.dir) {
+            collect_romfs_files(game, full, out);
+        } else if (item.second.size >= 0x900) {
+            out.push_back({full, item.second});
+        }
+    }
+}
+
+static void scan_zlib_streams(const std::vector<uint8_t>& buf, const std::string& prefix,
+                              const std::string& out_dir, std::set<std::string>& seen, long& total) {
+    std::vector<uint8_t> inflated(16u * 1024u * 1024u);
+    int zidx = 0;
+    for (size_t i = 0; i + 16 < buf.size(); i++) {
+        if (buf[i] != 0x78 || (buf[i + 1] != 0x9C && buf[i + 1] != 0xDA && buf[i + 1] != 0x01)) continue;
+        z_stream strm{};
+        strm.next_in = const_cast<Bytef*>(buf.data() + i);
+        strm.avail_in = static_cast<uInt>(std::min<size_t>(buf.size() - i, 8u * 1024u * 1024u));
+        if (inflateInit(&strm) != Z_OK) continue;
+        strm.next_out = inflated.data();
+        strm.avail_out = static_cast<uInt>(inflated.size());
+        int ret = inflate(&strm, Z_FINISH);
+        size_t produced = inflated.size() - strm.avail_out;
+        size_t consumed = strm.total_in;
+        inflateEnd(&strm);
+        if ((ret == Z_STREAM_END || produced >= 0x900) && produced >= 0x900) {
+            std::vector<uint8_t> sub(inflated.begin(), inflated.begin() + produced);
+            total += extract(prefix + "_z" + std::to_string(zidx++), sub, false, out_dir, seen);
+            if (consumed > 16) i += consumed - 1;
+        }
+    }
+}
+
 long extract_shaders(const nxi::GameImage& game, const std::string& out_dir,
                      const std::function<void(int, int)>& progress, std::string& error) {
     try {
@@ -393,11 +430,10 @@ long extract_shaders(const nxi::GameImage& game, const std::string& out_dir,
         std::set<std::string> seen;
         long total = 0;
 
-        const nxi::GameImage::Entry* linkdata = game.find("LINKDATA.BIN");
-        if (!linkdata) linkdata = game.find("linkdata.bin");
-        if (!linkdata) linkdata = game.find("ROM/LINKDATA.BIN");
+        std::vector<std::pair<std::string, nxi::GameImage::Entry>> files;
+        collect_romfs_files(game, "", files);
 
-        const int steps = linkdata ? 2 : 1;
+        const int steps = int(files.size()) + 1;
         int step = 0;
         if (progress) progress(step++, steps);
 
@@ -411,18 +447,21 @@ long extract_shaders(const nxi::GameImage& game, const std::string& out_dir,
         }
         total += extract("exefs", combined, false, out_dir, seen);
 
-        if (linkdata) {
+        constexpr size_t kChunk = 64u * 1024u * 1024u;
+        constexpr size_t kStep = 63u * 1024u * 1024u;
+        std::vector<uint8_t> buf;
+        int grp = 0;
+        for (const auto& f : files) {
             if (progress) progress(step++, steps);
-            constexpr size_t kChunk = 64u * 1024u * 1024u;
-            constexpr size_t kStep = 63u * 1024u * 1024u;
-            std::vector<uint8_t> buf;
-            int grp = 0;
-            for (uint64_t pos = 0; pos < linkdata->size; pos += kStep) {
-                size_t want = size_t(std::min<uint64_t>(kChunk, linkdata->size - pos));
+            const auto& e = f.second;
+            for (uint64_t pos = 0; pos < e.size; pos += kStep) {
+                size_t want = size_t(std::min<uint64_t>(kChunk, e.size - pos));
                 buf.resize(want);
-                if (game.read(*linkdata, pos, buf.data(), want) != want) break;
-                total += extract("rom_" + std::to_string(grp++), buf, false, out_dir, seen);
-                if (pos + want >= linkdata->size) break;
+                if (game.read(e, pos, buf.data(), want) != want) break;
+                std::string tag = "rom_" + std::to_string(grp++);
+                total += extract(tag, buf, false, out_dir, seen);
+                scan_zlib_streams(buf, tag, out_dir, seen, total);
+                if (pos + want >= e.size) break;
             }
         }
 

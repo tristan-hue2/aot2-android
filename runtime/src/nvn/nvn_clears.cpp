@@ -40,8 +40,8 @@ std::vector<Pending> g_list;
 uint64_t g_deferred = 0, g_as_load = 0, g_alone = 0, g_transfer = 0;
 uint64_t g_scissored = 0, g_masked = 0, g_mask_fallback = 0, g_scissor_lost = 0;  // G6
 
-// NX_CLEARS_V2 (P5R PROGRESO 77): pending clears kept while passes on other images run, and taken as loadOps by a
-// pass on more targets than they were made with (the same images, views and area). P5R clears its depth buffers with
+// NX_CLEARS_V2 (AOT2 PROGRESO 77): pending clears kept while passes on other images run, and taken as loadOps by a
+// pass on more targets than they were made with (the same images, views and area). AOT2 clears its depth buffers with
 // only the depth bound and then draws with colours too; and clears both shadow maps before drawing either. Without
 // it every one of those clears ran alone (a transfer clear) and the pass then loaded what it had just cleared.
 bool clears_v2() {

@@ -144,7 +144,7 @@ void aes_ecb_decrypt(const Aes128& k, uint8_t* data, size_t n) {
 
 #if defined(__aarch64__) && defined(__ARM_FEATURE_AES)
 // AArch64 with the crypto extension (every arm64 phone the port runs on; the build says -march=armv8-a+crypto):
-// the AES instructions, four blocks at a time. The P5R port decrypts the game's RomFS this way at every read.
+// the AES instructions, four blocks at a time. The AOT2 port decrypts the game's RomFS this way at every read.
 static void aes_ctr_arm(const Aes128& k, const uint8_t iv[16], uint8_t* data, size_t n) {
     uint8x16_t rk[11];
     for (int i = 0; i < 11; i++) rk[i] = vld1q_u8(reinterpret_cast<const uint8_t*>(k.round_keys() + 4 * i));

@@ -217,7 +217,7 @@ void pin_current_thread_to_big_cores(const char* thread_name) {
 
     int rc = sched_setaffinity(0, sizeof(cpu_set_t), &m.big);
     if (rc != 0) {
-        __android_log_print(ANDROID_LOG_WARN, "p5r", "Failed to pin thread '%s': errno %d", thread_name, rc);
+        __android_log_print(ANDROID_LOG_WARN, "aot2", "Failed to pin thread '%s': errno %d", thread_name, rc);
     }
 }
 
@@ -231,7 +231,7 @@ void pin_current_thread_to_core(int core_id, const char* thread_name) {
 
     int rc = sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
     if (rc != 0) {
-        __android_log_print(ANDROID_LOG_WARN, "p5r", "Failed to pin thread '%s' to Core %d: errno %d", thread_name, core_id, rc);
+        __android_log_print(ANDROID_LOG_WARN, "aot2", "Failed to pin thread '%s' to Core %d: errno %d", thread_name, core_id, rc);
     }
 }
 
@@ -241,7 +241,7 @@ void pin_current_thread_to_little_cores(const char* thread_name) {
 
     int rc = sched_setaffinity(0, sizeof(cpu_set_t), &m.little);
     if (rc != 0) {
-        __android_log_print(ANDROID_LOG_WARN, "p5r", "Failed to pin thread '%s' to Little Cores: errno %d", thread_name, rc);
+        __android_log_print(ANDROID_LOG_WARN, "aot2", "Failed to pin thread '%s' to Little Cores: errno %d", thread_name, rc);
     }
 }
 
@@ -257,14 +257,14 @@ void reset_current_thread_affinity(const char* thread_name) {
 
     int rc = sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
     if (rc != 0) {
-        __android_log_print(ANDROID_LOG_WARN, "p5r", "Failed to reset affinity for thread '%s': errno %d", thread_name, rc);
+        __android_log_print(ANDROID_LOG_WARN, "aot2", "Failed to reset affinity for thread '%s': errno %d", thread_name, rc);
     }
 }
 
 void set_thread_priority(int priority) {
     int rc = setpriority(PRIO_PROCESS, 0, priority);
     if (rc != 0) {
-        __android_log_print(ANDROID_LOG_WARN, "p5r", "Failed to set thread priority %d: errno %d", priority, errno);
+        __android_log_print(ANDROID_LOG_WARN, "aot2", "Failed to set thread priority %d: errno %d", priority, errno);
     }
 }
 

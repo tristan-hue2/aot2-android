@@ -303,7 +303,7 @@ void PermitVibration(CPU& c) {  // (bool)
 
 void IsVibrationPermitted(CPU& c) { c.x[0] = vibration_permitted() ? 1 : 0; }
 
-// The hid service, for what the SDK sends itself: its VibrationTarget (P5R plays its rumble through
+// The hid service, for what the SDK sends itself: its VibrationTarget (AOT2 plays its rumble through
 // VibrationWriter -> VibrationMixer -> VibrationTarget, SDK code that runs as is) opens "hid" and sends each motor's
 // value over IPC. Raw arguments as in IHidServer: 201 {u32 handle; VibrationValue value; u32 pad; u64 aruid},
 // 202 {u32 handle; u32 pad; u64 aruid} -> VibrationValue, 204 {bool permitted} (PermitVibration), 205 -> bool
@@ -462,7 +462,7 @@ NX_HLE("_ZN2nn3hid15PermitVibrationEb", PermitVibration);
 NX_HLE("_ZN2nn3hid23GetSixAxisSensorHandlesEPNS0_19SixAxisSensorHandleEiRKjNS_4util10BitFlagSetILi32ENS0_12NpadStyleTagEEE", GetSixAxisSensorHandles);
 NX_HLE("_ZN2nn3hid18StartSixAxisSensorERKNS0_19SixAxisSensorHandleE", noop);
 NX_HLE("_ZN2nn3hid22GetSixAxisSensorStatesEPNS0_18SixAxisSensorStateEiRKNS0_19SixAxisSensorHandleE", GetSixAxisSensorStates);
-// SDK 13 (Persona 5 Royal)
+// SDK 13 (Attack on Titan 2)
 NX_HLE("_ZN2nn3hid21InitializeTouchScreenEv", noop);
 NX_HLE("_ZN2nn3hid19GetTouchScreenStateILm16EEEvPNS0_16TouchScreenStateIXT_EEE", GetTouchScreenState);
 NX_HLE("_ZN2nn3hid21GetSixAxisSensorStateEPNS0_18SixAxisSensorStateERKNS0_19SixAxisSensorHandleE", GetSixAxisSensorState);

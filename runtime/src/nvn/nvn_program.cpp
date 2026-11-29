@@ -5,7 +5,7 @@
 // nvnProgramSetShaders(NVNprogram*, int count, const NVNshaderData*): {NVNbufferAddress code; const void* control}
 // per stage (0x10 bytes); the Ext variant's entries have a third, zero word (0x18 bytes).
 //
-// The stages are looked up when a program is first used, not in SetShaders: Persona 5 Royal sets up a program for
+// The stages are looked up when a program is first used, not in SetShaders: Attack on Titan 2 sets up a program for
 // each of the ~30,000 shaders of its GFD caches while it loads (one per few ms with the .spv read and reflected
 // right away: minutes of black screen), and a scene uses a few hundred. SetShaders keeps the code address (the code
 // stays in its pool while the program is in use) and the control fields read_control needs (the control section

@@ -15,7 +15,7 @@
 //             puts on the thread's stack at its first switch, until a switch back to it)
 //
 // Fibers belong to the guest thread that runs them; guest threads are host threads, so the bookkeeping is
-// thread_local. A fiber is not moved to another thread (P5R's coroutines all run on the game's main thread).
+// thread_local. A fiber is not moved to another thread (AOT2's coroutines all run on the game's main thread).
 #include <cstdint>
 #include <cstring>
 #include <unordered_map>

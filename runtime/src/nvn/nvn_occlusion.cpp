@@ -1,4 +1,4 @@
-// P5R's occlusion culling: ResetCounter(samples passed) before an object, ReportCounter(samples passed, address)
+// AOT2's occlusion culling: ResetCounter(samples passed) before an object, ReportCounter(samples passed, address)
 // after it, and later SetRenderEnableConditional(mode, address) around the same object's other draws (PROGRESO.md
 // #45: ~413 objects a frame on the 3D title, one draw each in both passes).
 // On the GPU, without a frame of delay: each query pass draw runs in a Vulkan occlusion query; at the first
@@ -328,7 +328,7 @@ void occlusion_conditional(VkCommandBuffer cb, const Cmd& c, const Targets& t) {
         return;
     }
     if (!on()) return;
-    // Mode 1: drawn when the counter at the address differs from the u64 16 bytes on (0 in P5R's slots): when the
+    // Mode 1: drawn when the counter at the address differs from the u64 16 bytes on (0 in AOT2's slots): when the
     // object's query passed samples. Other modes: drawn.
     auto it = g_reports.find(c.a[0]);
     if (c.n != 1 || it == g_reports.end() || it->second < 0 || !p_vkCmdDrawIndexedIndirectCountKHR) {

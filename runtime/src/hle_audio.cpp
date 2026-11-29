@@ -39,7 +39,7 @@ struct Out {
 };
 Out g_out;
 
-// Peak and silence of one appended s16 buffer, logged every 1000 buffers (P5R's CRI mixer had no sound at first).
+// Peak and silence of one appended s16 buffer, logged every 1000 buffers (AOT2's CRI mixer had no sound at first).
 void out_stats(uint64_t buf) {
     const int16_t* pcm = reinterpret_cast<const int16_t*>(ld<uint64_t>(buf));
     uint64_t n = ld<uint64_t>(buf + 16) / 2;
@@ -179,7 +179,7 @@ void GetReleasedAudioOutBuffer(CPU& c) {
     if (g_out.released.empty()) g_out.event->signaled = false;
 }
 
-// What the output is, for games that ask (P5R's CRI mixer sizes its buffers from these; the sdk's own versions read
+// What the output is, for games that ask (AOT2's CRI mixer sizes its buffers from these; the sdk's own versions read
 // the fields a real OpenDefaultAudioOut fills, which ours does not): 48 kHz, stereo, PcmInt16 (SampleFormat 2).
 void GetAudioOutSampleRate(CPU& c) { c.x[0] = 48000; }
 void GetAudioOutChannelCount(CPU& c) { c.x[0] = 2; }

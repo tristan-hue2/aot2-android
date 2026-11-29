@@ -10,7 +10,7 @@ namespace nx::plat {
 
 // NX_RELEASE (CMake option, the public build): no nx.log file in the data folder and none of the diagnostics a file
 // there turns on (press, input_record.txt, live_flags, trace_draws, trace_tasks, dump_hud, dump_frames, dump_threads,
-// profile, p5r_fps, watch/peek): a player's folder only holds the game data, the saves and config.txt. The log still
+// profile, aot2_fps, watch/peek): a player's folder only holds the game data, the saves and config.txt. The log still
 // goes to the system log (Android logcat).
 #if defined(NX_RELEASE)
 constexpr bool kDiagnostics = false;

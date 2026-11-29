@@ -281,7 +281,7 @@ void draw_elements(CPU& c, int32_t base_vertex, int32_t base_instance, int32_t i
 // time each is seen). A draw is its index buffer address and count; frames are counted at nvnQueuePresentTexture.
 // NX_DROPOUT_WORDS=<frame>:<hex offset>[*],...: also the guest words at that offset from the k-th frame pointer of
 // the chain (0: the HLE's caller), and with '*' the 6 words they point to, the first time and when it comes back.
-// P5R: "1:10,2:28*" = the draw command record (x22 saved by 104a54c) and the render-list node (x21 saved by fc3dd0).
+// AOT2: "1:10,2:28*" = the draw command record (x22 saved by 104a54c) and the render-list node (x21 saved by fc3dd0).
 struct DropInfo {
     uint64_t last = 0, run_from = 0;
     std::string chain, words;
@@ -333,7 +333,7 @@ void dropouts_draw(CPU& c, uint64_t index_address, uint32_t count) {
     if (!d.last) {
         d.run_from = f;
         d.words = dropout_words(c);
-        // A few, for an address to watch (NX_WATCH_LIVE on the PC): with P5R's words, meshes whose command record
+        // A few, for an address to watch (NX_WATCH_LIVE on the PC): with AOT2's words, meshes whose command record
         // (frame 1 +0x10) is not in the render-list node's per-frame pool (frame 2 +0x28): the persistent 3D ones.
         static int shown = 0;
         uint64_t fp1 = readable(c.x[29]) ? ld<uint64_t>(c.x[29]) : 0, fp2 = readable(fp1) ? ld<uint64_t>(fp1) : 0;
@@ -406,7 +406,7 @@ void ReportCounter(CPU& c) {
     record(c.x[0], cmd);
 }
 
-// ResetCounter(cmd, NVNcounterType): the counter restarts from 0 (P5R: samples passed, before each object of its
+// ResetCounter(cmd, NVNcounterType): the counter restarts from 0 (AOT2: samples passed, before each object of its
 // occlusion pass; nvn_occlusion.cpp).
 void ResetCounter(CPU& c) {
     hle_chain_once(c, "ResetCounter");
@@ -415,7 +415,7 @@ void ResetCounter(CPU& c) {
     record(c.x[0], cmd);
 }
 
-// SetPrimitiveRestart(cmd, NVNboolean enable, int index): P5R turns it on with 0xFFFF when it begins recording each
+// SetPrimitiveRestart(cmd, NVNboolean enable, int index): AOT2 turns it on with 0xFFFF when it begins recording each
 // command buffer. It was a tracing stub, so the replay drew its strips with the restart indices as vertex 65535 (past
 // the vertex data: stray or missing triangles, PROGRESO 68).
 void SetPrimitiveRestart(CPU& c) {

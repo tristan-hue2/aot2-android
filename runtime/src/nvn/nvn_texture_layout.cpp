@@ -24,7 +24,7 @@ struct FormatInfo {
     uint32_t block_w = 1, block_h = 1, bytes = 4;
 };
 
-// The table moves with the SDK (P5R's 13.3.2 has it at sdk+0xcd0d90; 0xd34198 is past the end of that module, and
+// The table moves with the SDK (AOT2's 13.3.2 has it at sdk+0xcd0d90; 0xd34198 is past the end of that module, and
 // every format came out 1x1, 4 bytes). It is found by its entries: R8 (0x1) 1x1 of 1 byte, BC3 (0x44) 4x4 of 16,
 // ASTC 12x12 (0x86) 12x12. Wonder's offset is tried first.
 bool format_table_at(const LoadedModule& m, uint64_t off) {

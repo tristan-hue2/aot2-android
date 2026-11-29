@@ -18,7 +18,7 @@ struct Range {
 struct State {
     uint64_t program = 0;  // the last program bound
     // BindProgram(cmd, program, stageBits) binds a program to the stages of its mask only: Wonder binds one program
-    // for all stages, Persona 5 Royal one program per stage (a vertex-only and a fragment-only program).
+    // for all stages, Attack on Titan 2 one program per stage (a vertex-only and a fragment-only program).
     uint64_t stage_programs[kStages] = {};
     Range uniforms[kStages][18], storage[kStages][16], vertex_buffers[16];
     uint64_t textures[kStages][32] = {};  // NVN texture handles by sampler binding
@@ -34,7 +34,7 @@ struct State {
     float blend_color[4] = {};
     int32_t viewport[4] = {}, scissor[4] = {};
     bool rasterizer_discard = false, render_enable = true;  // SetRasterizerDiscard / SetRenderEnable: draws skipped
-    bool restart = false;  // SetPrimitiveRestart (P5R: on, index 0xFFFF)
+    bool restart = false;  // SetPrimitiveRestart (AOT2: on, index 0xFFFF)
     uint32_t restart_index = 0xFFFF;
     // The conditional render around the draws (SetRenderEnableConditional until SetRenderEnable), for the draw trace.
     bool cond_on = false;

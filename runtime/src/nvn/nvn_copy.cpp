@@ -7,7 +7,7 @@
 // Copies within one image (another level or layer, or another rectangle of the same one: blur chains, mips, atlases;
 // textures over one storage share an image since #36) are replayed with the image in GENERAL, as Vulkan allows when
 // the regions do not overlap; overlapping ones are dropped (G10). NX_COPY_NO_SAME_IMAGE=1: all dropped, the old way.
-// P5R also fills textures from buffers and clears them outside passes (CopyBufferToTexture, ClearTexture, below).
+// AOT2 also fills textures from buffers and clears them outside passes (CopyBufferToTexture, ClearTexture, below).
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
@@ -43,8 +43,8 @@ void CopyTextureToTexture(CPU& c) {
 }
 
 // nvnCommandBufferCopyBufferToTexture(cmd, NVNbufferAddress src, const NVNtexture* dst, const NVNtextureView* dstView,
-// const NVNcopyRegion* dstRegion, int flags): how P5R loads every texture (a staging buffer it reuses after waiting
-// for the copy, on a command buffer of its own). The source is tightly packed (P5R never sets a copy stride). Its
+// const NVNcopyRegion* dstRegion, int flags): how AOT2 loads every texture (a staging buffer it reuses after waiting
+// for the copy, on a command buffer of its own). The source is tightly packed (AOT2 never sets a copy stride). Its
 // bytes are read when replayed, as the GPU would, and go to the image like nvnTextureWriteTexels data: the texture's
 // guest memory never gets them, so the image is not uploaded from there again.
 struct BufferCopyInfo {

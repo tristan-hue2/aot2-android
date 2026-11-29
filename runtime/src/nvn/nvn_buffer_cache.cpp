@@ -1,5 +1,5 @@
-// Copies of guest buffers kept across submits (games/p5r/OPTIMIZACION.md, session 7). Every submit copied each vertex
-// buffer, index buffer and uniform/storage block it binds into the upload ring again, though on P5R's 3D title 72% of
+// Copies of guest buffers kept across submits (games/aot2/OPTIMIZACION.md, session 7). Every submit copied each vertex
+// buffer, index buffer and uniform/storage block it binds into the upload ring again, though on AOT2's 3D title 72% of
 // the vertex bytes, 97% of the index bytes and 88% of the block bytes were the same as their last copy
 // (NX_UPLOAD_STATS): ~25 MB a frame through memcpy into uncached memory, a fifth of the render thread on the tablet.
 //

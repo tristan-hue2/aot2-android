@@ -128,7 +128,7 @@ struct VideoImportCaps {
     bool ycbcr_conversion = false;      // VK_KHR_sampler_ycbcr_conversion
     bool queue_family_foreign = false;  // VK_EXT_queue_family_foreign
     bool nv12_plane = false;            // G8_B8R8_2PLANE_420_UNORM sampled with a linear filter
-    bool r8 = false, r8g8 = false;      // R8_UNORM / R8G8_UNORM likewise: the planes P5R's own shaders sample
+    bool r8 = false, r8g8 = false;      // R8_UNORM / R8G8_UNORM likewise: the planes AOT2's own shaders sample
 };
 const VideoImportCaps& video_import_caps();
 // nvn_gpu_pick.cpp: logs every device and returns the one NX_GPU asks for (default: the first discrete GPU).
@@ -360,7 +360,7 @@ void replay_clear_texture(VkCommandBuffer cb, const Cmd& c, const CmdList& list)
 void forget_image_views(const GpuImage& img);
 // nvn_debug.cpp: NX_SNAP_DRAWS mid-frame snapshots of colour target 0.
 bool debug_snap_wanted(uint64_t draw);
-// nvn_occlusion.cpp: P5R's occlusion queries (ResetCounter / ReportCounter of samples passed) and the draws they
+// nvn_occlusion.cpp: AOT2's occlusion queries (ResetCounter / ReportCounter of samples passed) and the draws they
 // make conditional (SetRenderEnableConditional).
 void occlusion_begin_submit(VkCommandBuffer cb);  // the queries of the last submit reset
 void occlusion_reset(VkCommandBuffer cb, const Cmd& c, const Targets& t);

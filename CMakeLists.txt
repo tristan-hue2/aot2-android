@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # The game this build is for: games/<NX_GAME>/ holds what only that game needs (game.cpp: nx/game.h), the shared
 # runtime is the rest. One build directory per game.
-set(NX_GAME "p5r" CACHE STRING "Game to build (a folder under games/)")
+set(NX_GAME "aot2" CACHE STRING "Game to build (a folder under games/)")
 set(NX_GAME_DIR "${CMAKE_SOURCE_DIR}/games/${NX_GAME}")
 if(NOT EXISTS "${NX_GAME_DIR}/game.cpp")
     message(FATAL_ERROR "games/${NX_GAME}/game.cpp not found")
@@ -273,23 +273,12 @@ else()
     endif()
 endif()
 
-# P5R's import on the phone (games/p5r/import, ImportActivity): the game file checked and its shaders extracted;
-# the translation itself is libspirvharness.so (games/p5r/tools/build_harness_android.sh).
-if(ANDROID AND NX_GAME STREQUAL "p5r")
-    add_library(p5rimport SHARED games/p5r/import/p5r_import_jni.cpp games/p5r/import/p5r_shaders.cpp
-        "${NX_IMPORTER_DIR}/nximport.cpp" "${NX_IMPORTER_DIR}/nxcrypto.cpp")
-    target_include_directories(p5rimport PRIVATE "${NX_IMPORTER_DIR}" games/p5r/import)
-    target_compile_options(p5rimport PRIVATE -O2 -fvisibility=hidden -march=armv8-a+crypto)
-    target_link_libraries(p5rimport PRIVATE log dl)
-    target_link_options(p5rimport PRIVATE -Wl,-z,max-page-size=16384)
-endif()
-
 if(ANDROID AND NX_GAME STREQUAL "aot2")
     add_library(aot2import SHARED games/aot2/import/aot2_import_jni.cpp games/aot2/import/aot2_shaders.cpp
         "${NX_IMPORTER_DIR}/nximport.cpp" "${NX_IMPORTER_DIR}/nxcrypto.cpp")
     target_include_directories(aot2import PRIVATE "${NX_IMPORTER_DIR}" games/aot2/import)
     target_compile_options(aot2import PRIVATE -O2 -fvisibility=hidden -march=armv8-a+crypto)
-    target_link_libraries(aot2import PRIVATE log dl)
+    target_link_libraries(aot2import PRIVATE log dl z)
     target_link_options(aot2import PRIVATE -Wl,-z,max-page-size=16384)
 endif()
 

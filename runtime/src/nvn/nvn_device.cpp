@@ -127,10 +127,10 @@ void nvnDeviceGetInteger(CPU& c) {
 
 // NVNboolean nvnDeviceRegisterFastClear{Color,Colori,Colorui,Depth}(device, value(s), format): the driver keeps a
 // small table of clear values its compression can clear for free. Only a hint; Vulkan clears the same either way.
-// P5R treats false as a fatal device error (main+1025248).
+// AOT2 treats false as a fatal device error (main+1025248).
 void nvnDeviceRegisterFastClear(CPU& c) { c.x[0] = 1; }
 
-// nvnDeviceSetDepthMode(device, NVNdepthMode) / Get: P5R sets NEAR_IS_ZERO (1) before making anything, so clip z is
+// nvnDeviceSetDepthMode(device, NVNdepthMode) / Get: AOT2 sets NEAR_IS_ZERO (1) before making anything, so clip z is
 // 0..w as in Vulkan and the pipelines leave it alone (nvn_pipeline.cpp). Wonder never calls it.
 void nvnDeviceSetDepthMode(CPU& c) {
     uint32_t mode = uint32_t(c.x[1]);
@@ -139,7 +139,7 @@ void nvnDeviceSetDepthMode(CPU& c) {
 void nvnDeviceGetDepthMode(CPU& c) { c.x[0] = g_depth_mode.load(); }
 
 // nvnDeviceSetWindowOriginMode(device, NVNwindowOriginMode) / Get: the replay always draws with NVN's upper-left
-// origin (1; a negative-height viewport, nvn_draw.cpp), what Wonder and P5R use. Lower-left (0) would be upside down.
+// origin (1; a negative-height viewport, nvn_draw.cpp), what Wonder and AOT2 use. Lower-left (0) would be upside down.
 std::atomic<uint32_t> g_origin_mode{1};
 void nvnDeviceSetWindowOriginMode(CPU& c) {
     uint32_t mode = uint32_t(c.x[1]);

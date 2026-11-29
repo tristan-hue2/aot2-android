@@ -3,7 +3,7 @@
 // closed), so the probe measures them from inside: the first job is a chain of multiply-adds that touches no memory
 // (its time follows the GPU clock only), the second sums a device-local buffer (its time follows the memory bandwidth
 // the GPU gets). The same work timed while the CPU waits (NX_PIPELINED=0) and while it plays (pipelined) tells a
-// lower GPU clock from memory contention (P5R PROGRESO 75: the casino's GPU work takes ~46 ms alone and ~65 ms with
+// lower GPU clock from memory contention (AOT2 PROGRESO 75: the casino's GPU work takes ~46 ms alone and ~65 ms with
 // the CPU working). NX_GPU_PROBE_ITERS (default 1024) and NX_GPU_PROBE_MB (default 8) size the two jobs. Logged every
 // 60 presents with the kgsl busy ratio when readable.
 #include <algorithm>

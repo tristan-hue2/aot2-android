@@ -53,8 +53,8 @@ VkSurfaceTransformFlagBitsKHR g_sc_transform = VK_SURFACE_TRANSFORM_IDENTITY_BIT
 VkFormat g_sc_format = VK_FORMAT_B8G8R8A8_UNORM;
 VkSemaphore g_acquired = VK_NULL_HANDLE, g_rendered = VK_NULL_HANDLE;
 VkBool32 g_depth_clip_control = VK_FALSE;
-bool g_indirect_count = false;  // VK_KHR_draw_indirect_count (P5R's occlusion culling, nvn_occlusion.cpp)
-bool g_list_restart = false;  // VK_EXT_primitive_topology_list_restart (P5R's primitive restart, nvn_draw.cpp)
+bool g_indirect_count = false;  // VK_KHR_draw_indirect_count (AOT2's occlusion culling, nvn_occlusion.cpp)
+bool g_list_restart = false;  // VK_EXT_primitive_topology_list_restart (AOT2's primitive restart, nvn_draw.cpp)
 // VK_GOOGLE_display_timing: each present carries an id; its frame's origin (the game's logic time, frame_origin_ns)
 // waits here until the driver says when the picture reached the screen.
 PFN_vkGetPastPresentationTimingGOOGLE g_past_timing = nullptr;
@@ -212,7 +212,7 @@ bool init() {
         void* pNext = nullptr;
         VkBool32 fields[15] = {};
     } fport;
-    // A Vulkan 1.1 or 1.2 device (Adreno 610, PowerVR BXM: the mid-range phones P5R targets) knows no 1.3 feature
+    // A Vulkan 1.1 or 1.2 device (Adreno 610, PowerVR BXM: the mid-range phones AOT2 targets) knows no 1.3 feature
     // struct: none is chained, and without dynamic rendering the passes are render pass objects (nvn_renderpass.cpp).
     const bool v13 = props.apiVersion >= VK_API_VERSION_1_3;
     features.pNext = v13 ? &f13 : nullptr;
@@ -228,7 +228,7 @@ bool init() {
         dexts.push_back("VK_EXT_depth_clip_control");
         *tail = &fclip, tail = &fclip.pNext;
     }
-    // Primitive restart in list topologies (SetPrimitiveRestart, nvn_draw.cpp; P5R turns restart on for all its draws).
+    // Primitive restart in list topologies (SetPrimitiveRestart, nvn_draw.cpp; AOT2 turns restart on for all its draws).
     VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT flr{
         VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_TOPOLOGY_LIST_RESTART_FEATURES_EXT};
     if (has_extension(dext, "VK_EXT_primitive_topology_list_restart")) {

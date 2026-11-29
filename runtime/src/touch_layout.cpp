@@ -6,10 +6,10 @@
 // X (action) around it; ZR (roll), R, L, + and - along the top. The left half is the stick (platform_android_input.cpp):
 // it appears where the thumb lands, and pushed nearly all the way it also holds Y, so running needs no second thumb.
 //
-// Persona 5 Royal, landscape: the four face buttons in the Switch diamond at the bottom right (A confirm/talk, B back,
+// Attack on Titan 2, landscape: the four face buttons in the Switch diamond at the bottom right (A confirm/talk, B back,
 // X menu, Y), L / ZL and R / ZR stacked in the top corners, - and + at the top centre, the d-pad on the left above
 // the stick, with a gap (the d-pad's down arrow touched the stick's ring). The left half is the stick; the rest of
-// the right half drags the right stick (the camera). The launcher's editor (games/p5r/java: ControlsEditor.java, which
+// the right half drags the right stick (the camera). The launcher's editor (games/aot2/java: ControlsEditor.java, which
 // has a copy of this table) moves any of them, the stick's ring included (NX_TOUCH_LAYOUT).
 //
 // Games without a layout here keep their own touch handling (Hades: zones around the thumb).
@@ -50,7 +50,7 @@ const Named kWonder[] = {
     {"MINUS", {0.455f, 0.07f, 0.040f, kMinus, touch_label(kGlyphMinus)}},
 };
 
-const Named kP5R[] = {
+const Named kAOT2[] = {
     {"A", {0.940f, 0.66f, 0.068f, kA, touch_label(kGlyphA)}},
     {"B", {0.875f, 0.80f, 0.068f, kB, touch_label(kGlyphB)}},
     {"X", {0.875f, 0.52f, 0.068f, kX, touch_label(kGlyphX)}},
@@ -80,7 +80,7 @@ struct Layout {
 
 const Layout kLayouts[] = {
     {"wonder", kWonder, std::size(kWonder), false, kY, 0.15f, 0.72f},
-    {"p5r", kP5R, std::size(kP5R), true, 0, 0.15f, 0.76f},
+    {"aot2", kAOT2, std::size(kAOT2), true, 0, 0.15f, 0.76f},
 };
 
 const Layout* layout() {

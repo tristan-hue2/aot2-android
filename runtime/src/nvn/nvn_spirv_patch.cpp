@@ -519,7 +519,7 @@ bool preserve_inf_nan(const std::vector<uint32_t>& in, std::vector<uint32_t>& ou
 }
 
 // The translator declares fragment shader interlock (its host caps say the host has it: StaticGpuAccessor.cs) in
-// every graphics stage of P5R, but no block uses it (no OpBegin/EndInvocationInterlockEXT, no interlock execution
+// every graphics stage of AOT2, but no block uses it (no OpBegin/EndInvocationInterlockEXT, no interlock execution
 // mode). Mobile GPUs lack VK_EXT_fragment_shader_interlock and the device never enables it: the OpCapability lines
 // (pixel, sample, shading-rate interlock) and their OpExtension go.
 bool strip_interlock(const std::vector<uint32_t>& in, std::vector<uint32_t>& out) {
@@ -546,9 +546,9 @@ bool strip_interlock(const std::vector<uint32_t>& in, std::vector<uint32_t>& out
     return changed;
 }
 
-// NX_OPAQUE_FS=<fs hash>:<threshold>[,...] (P5R: its HUD pass 21835d19dd86fcec at 0.9, games/p5r/game.cpp). In those
+// NX_OPAQUE_FS=<fs hash>:<threshold>[,...] (AOT2: its HUD pass 21835d19dd86fcec at 0.9, games/aot2/game.cpp). In those
 // fragment shaders every `x >= 1.0` (OpFOrdGreaterThanEqual against the float constant 1) compares with the threshold
-// instead, through a constant of its own (the 1.0 is shared, by 1/a for one). P5R's HUD pass darkens every HUD pixel
+// instead, through a constant of its own (the 1.0 is shared, by 1/a for one). AOT2's HUD pass darkens every HUD pixel
 // whose alpha is not exactly 1 to a quarter; its BC3 art has alphas of 246..254 inside the shapes (the blocks' own
 // endpoints), which came out as dark specks over the battle portraits and the HP/SP digits (PROGRESO 70).
 bool opaque_threshold(const std::vector<uint32_t>& in, float threshold, std::vector<uint32_t>& out) {

@@ -54,7 +54,7 @@ void log_device_caps(VkPhysicalDevice physical, const std::vector<VkExtensionPro
     g_video_caps.ycbcr_conversion = extension_present(extensions, "VK_KHR_sampler_ycbcr_conversion");
     g_video_caps.queue_family_foreign = extension_present(extensions, "VK_EXT_queue_family_foreign");
     // The planes of a decoded picture, as the GPU could see them: an NV12 pair as one multi-planar format, or (what
-    // P5R's own shaders sample) luma and chroma as separate R8 and R8G8 images. Sampled with a linear filter, as any
+    // AOT2's own shaders sample) luma and chroma as separate R8 and R8G8 images. Sampled with a linear filter, as any
     // scaler would.
     const VkFormatFeatureFlags sampled = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT;
     const auto samplable = [physical, sampled](VkFormat format) {
@@ -123,7 +123,7 @@ bool native_r11g11b10() {
 // NX_D24S8=1: NVN's D24S8 (0x35) as D24_UNORM_S8_UINT where the GPU renders, samples and copies it, instead of
 // D32_SFLOAT_S8_UINT (made for the Apple M1, which has no D24 formats). On a tiler that is a byte per pixel less in
 // every load and store and in the tile memory (Adreno keeps the stencil apart: 5 bytes), and polygon offsets act on a
-// 24-bit integer depth as the game set them. Off by default: P5R's depth is D32F_S8 (0x36), so it was not tried
+// 24-bit integer depth as the game set them. Off by default: AOT2's depth is D32F_S8 (0x36), so it was not tried
 // (PROGRESO 77). Buffer copies of it stay unsupported, as they were (vk_block_bytes 0).
 bool native_d24s8() {
     static std::atomic<int> state{-1};

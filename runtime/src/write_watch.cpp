@@ -40,7 +40,7 @@ constexpr int kWatches = 16;
 Watch g_watches[kWatches];
 // Add, remove and take one at a time. A take on the replay thread re-protected a range the game's thread had just
 // removed (its texture finalized): the pages stayed read-only with no watch, and the game's next store into them
-// was a crash (P5R's video frames: a texture over the same memory made and dropped every frame). The fault handler
+// was a crash (AOT2's video frames: a texture over the same memory made and dropped every frame). The fault handler
 // takes no lock: remove makes the pages writable before it forgets the watch, so a fault still finds it.
 std::mutex g_watch_lock;
 // Ranges whose watch was removed lately. A store can fault on a watched page and reach the handler only after another

@@ -18,7 +18,7 @@
 // g_max_replays submits are in flight (the oldest is waited for before another is queued).
 // NX_PIPELINED_NO_SPLIT=1: no split (a submit with write-backs is waited for whole).
 // Deferred write-backs (the default when pipelined; NX_DEFER_WRITE_BACKS=0: as above). Waiting for the first part at
-// the submit made the submitting thread wait for most of the frame's GPU work every frame: P5R's last dispatch (the
+// the submit made the submitting thread wait for most of the frame's GPU work every frame: AOT2's last dispatch (the
 // skinning) comes ~90% into its replay, so the CPU and the GPU took turns instead of overlapping (PROGRESO 77-78).
 // Now the submit returns at once; its write-backs are applied when something may read their guest ranges: a later
 // replay reading those bytes (frame_guest_read: uploads, compute bindings, texture uploads), the game's waits

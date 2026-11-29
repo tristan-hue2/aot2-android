@@ -1201,7 +1201,7 @@ VkImageView attachment_view(GpuImage& img, uint32_t level, uint32_t layer, VkFor
 // pitch-linear ones), nor when a new texture over the same memory shares an image uploaded for an older one. The
 // audit keeps on each image a hash of what its upload read and, for sampled textures, hashes their memory again now
 // and then (each image at most every 60 frames, NX_TEX_AUDIT_MB per frame in all, 24 by default); a difference is
-// logged. NX_TEX_AUDIT=2 also uploads the texture again (the fix being tested for P5R's streets: far buildings shown,
+// logged. NX_TEX_AUDIT=2 also uploads the texture again (the fix being tested for AOT2's streets: far buildings shown,
 // black, or missing from one moment to the next, PROGRESO 68). Returns whether to upload again.
 uint64_t hash_memory(const uint8_t* p, uint64_t size);  // nvn_sampler.cpp
 static bool tex_audit(const Texture& t, GpuImage& img, bool uploading) {
@@ -1264,7 +1264,7 @@ GpuImage* ensure_contents(VkCommandBuffer cb, uint64_t texture) {
     // A render target (COMPRESSIBLE, flag 0x8) the GPU never wrote through this image: its guest memory never holds
     // GPU output here (another target over the same memory left only stale data), so it starts cleared, not uploaded
     // (G3 cause 2, docs/nvn/DEBUG.md #50). NX_RT_UPLOAD=1: uploaded as before; NX_ALIAS_MAGENTA=1: cleared magenta.
-    // Not a pitch-linear one: the CPU writes those (P5R's video frames, NV12 planes as linear render targets over the
+    // Not a pitch-linear one: the CPU writes those (AOT2's video frames, NV12 planes as linear render targets over the
     // decoder's output memory, came out cleared: green).
     static const bool rt_upload = std::getenv("NX_RT_UPLOAD") != nullptr;
     static const bool magenta = std::getenv("NX_ALIAS_MAGENTA") != nullptr;

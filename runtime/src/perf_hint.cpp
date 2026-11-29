@@ -49,12 +49,12 @@ const Api& api() {
         Api x;
         const char* e = std::getenv("NX_ADPF");
         if (e && e[0] == '0') {
-            __android_log_print(ANDROID_LOG_INFO, "P5R-ADPF", "ADPF disabled via NX_ADPF=0");
+            __android_log_print(ANDROID_LOG_INFO, "AOT2-ADPF", "ADPF disabled via NX_ADPF=0");
             return x;
         }
         void* lib = dlopen("libandroid.so", RTLD_NOW);
         if (!lib) {
-            __android_log_print(ANDROID_LOG_WARN, "P5R-ADPF", "dlopen(libandroid.so) failed");
+            __android_log_print(ANDROID_LOG_WARN, "AOT2-ADPF", "dlopen(libandroid.so) failed");
             return x;
         }
         auto find_sym = [&](const char* n1, const char* n2) {
@@ -69,9 +69,9 @@ const Api& api() {
         x.close = reinterpret_cast<CloseSession>(find_sym("APerformanceHint_closeSession", "APerformanceHintManager_closeSession"));
         x.ok = x.get_manager && x.create && x.report && x.close;
         if (x.ok) {
-            __android_log_print(ANDROID_LOG_INFO, "P5R-ADPF", "ADPF dynamic symbols resolved successfully");
+            __android_log_print(ANDROID_LOG_INFO, "AOT2-ADPF", "ADPF dynamic symbols resolved successfully");
         } else {
-            __android_log_print(ANDROID_LOG_WARN, "P5R-ADPF", "ADPF symbols not available on this Android version");
+            __android_log_print(ANDROID_LOG_WARN, "AOT2-ADPF", "ADPF symbols not available on this Android version");
         }
         return x;
     }();
@@ -135,7 +135,7 @@ void perf_hint_frame(int64_t ns) {
         g_session = a.create(a.get_manager(), g_tids.data(), g_tids.size(), target);
         g_dirty = false;
         log("adpf: %s for %zu threads", g_session ? "session made" : "no session", g_tids.size());
-        __android_log_print(ANDROID_LOG_INFO, "P5R-ADPF", "ADPF hint session %s for %zu threads (target %lld ns)",
+        __android_log_print(ANDROID_LOG_INFO, "AOT2-ADPF", "ADPF hint session %s for %zu threads (target %lld ns)",
                             g_session ? "created" : "failed to create", g_tids.size(), (long long)target);
     }
     if (g_session) {

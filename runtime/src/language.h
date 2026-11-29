@@ -54,7 +54,7 @@ inline std::string language_read_file(const std::string& path) {
 }
 
 // The device's language ("es-MX", "zh-TW", ...) as one of the console's: the language alone, as a console set to
-// it would hand a game that lacks the regional variant (Spanish is "es" everywhere: P5R has no es-419 text), except
+// it would hand a game that lacks the regional variant (Spanish is "es" everywhere: AOT2 has no es-419 text), except
 // Chinese, whose script the region decides. "" when unknown.
 inline std::string language_from_system(std::string sys) {
     sys = language_lower_trimmed(sys);
@@ -67,8 +67,8 @@ inline std::string language_from_system(std::string sys) {
 }
 
 // The device's language, or en-US when the game has no texts in it: NX_GAME_LANGUAGES (set by the game's glue, e.g.
-// games/p5r/game.cpp) lists the console codes it has, lowercase, space-separated. A code the game does not know may
-// send it to its first language (P5R: Japanese) instead of English.
+// games/aot2/game.cpp) lists the console codes it has, lowercase, space-separated. A code the game does not know may
+// send it to its first language (AOT2: Japanese) instead of English.
 inline std::string language_for_game(std::string value) {
     const char* have = std::getenv("NX_GAME_LANGUAGES");
     if (!have || value.empty()) return value;

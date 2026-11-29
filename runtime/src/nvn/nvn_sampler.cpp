@@ -68,7 +68,7 @@ VkSampler sampler_for(const SamplerInfo& s, bool shadow, bool biased) {
     ci.addressModeU = vk_wrap(s.wrap[0]);
     ci.addressModeV = vk_wrap(s.wrap[1]);
     ci.addressModeW = vk_wrap(s.wrap[2]);
-    // Graphics quality (the P5R launcher's preset): NX_LOD_BIAS=<f> is added to the bias of mipmapped samplers (a
+    // Graphics quality (the AOT2 launcher's preset): NX_LOD_BIAS=<f> is added to the bias of mipmapped samplers (a
     // smaller mip: less texture bandwidth, softer surfaces) of the 3D draws only (`biased`: the draw tests depth): the
     // 2D ones (menus, HUD) keep their sharpness.
     static const float lod_bias_add = [] {
@@ -80,7 +80,7 @@ VkSampler sampler_for(const SamplerInfo& s, bool shadow, bool biased) {
     // sampler return 0 (all text invisible).
     ci.minLod = m <= 1 ? 0.0f : std::max(0.0f, s.lod_min);
     ci.maxLod = m <= 1 ? 0.25f : std::max(ci.minLod, s.lod_max);  // no mipmapping: level 0 only
-    // NX_MAX_ANISO=<n>: anisotropic filtering at most n taps (1: off). P5R asks 16 for its ground and walls, which a
+    // NX_MAX_ANISO=<n>: anisotropic filtering at most n taps (1: off). AOT2 asks 16 for its ground and walls, which a
     // small GPU pays in every pixel of the 3D passes. Clamped to 2 on Android/ARM to prevent Mali memory bus saturation.
     static const float aniso_cap = [] {
         const char* e = std::getenv("NX_MAX_ANISO");
@@ -176,7 +176,7 @@ void check_linear_content(Texture& t) {
         return e ? std::strtoull(e, nullptr, 10) : 0;
     }();
     bool small = hash_small && t.storage_size <= hash_small;
-    // Film-sized pitch-linear planes (P5R's NV12 chroma, under 1 MB) every frame: a new picture each frame.
+    // Film-sized pitch-linear planes (AOT2's NV12 chroma, under 1 MB) every frame: a new picture each frame.
     if ((!t.stride && !small) || !t.memory || !t.image || t.image->rendered ||
         (t.hashed_submit && t.hashed_submit + (t.watched || film_plane(t) ? 1 : 4) > frame))
         return;
@@ -185,7 +185,7 @@ void check_linear_content(Texture& t) {
     if (t.stride && t.storage_size >= (1u << 20)) {
         // A watch armed over an image uploaded before (an earlier frame, or by another texture sharing it) cannot
         // tell what the CPU wrote since: its first take counts. Over one not uploaded yet it only arms the watch (the
-        // upload follows). P5R's film luma, drawn two frames in a row, kept the first frame's upload while the CPU
+        // upload follows). AOT2's film luma, drawn two frames in a row, kept the first frame's upload while the CPU
         // had written the next picture in between.
         bool armed_late = false;
         if (!t.watched && !t.content_hash) {

@@ -362,7 +362,7 @@ static uint32_t svc_wait_synchronization(CPU& c, uint64_t handles, int32_t count
     KThread* self = t_self;
     // Like Horizon, a CancelSynchronization made before this wait cancels it: the flag is consumed here, not cleared
     // on entry. nn::os's MultiWait wakes its waiter that way when a linked event is signalled, and a signal landing
-    // between its own check and this svc was lost (P5R's video decoder thread never saw its exit event; the game
+    // between its own check and this svc was lost (AOT2's video decoder thread never saw its exit event; the game
     // waited for that thread for ever).
     g_sync_waiters.push_back(self);
     g_sync_waiter_count.fetch_add(1, std::memory_order_release);

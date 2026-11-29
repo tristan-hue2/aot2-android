@@ -386,7 +386,7 @@ void draw_trace_line(const Targets& t, bool indexed, const Cmd& c, const ShaderI
             for (int k = 0; k < std::min(c.i[1], 4); k++) idx.push_back(uint32_t(c.i[0] + k));
         }
         for (uint32_t a = 0; a < g_state.attribs.size() && a < 16; a++) {
-            if (a >= 2 && a != 15) continue;  // 15: the UI's vertex colour (P5R), shown as raw bytes
+            if (a >= 2 && a != 15) continue;  // 15: the UI's vertex colour (AOT2), shown as raw bytes
             const VertexAttrib& va = g_state.attribs[a];
             if (va.stream >= g_state.streams.size() || va.stream >= 16) continue;
             const Range& vb = g_state.vertex_buffers[va.stream];

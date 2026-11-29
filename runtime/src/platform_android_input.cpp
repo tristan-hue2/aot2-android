@@ -52,7 +52,7 @@ namespace nx::plat {
 // Touch: left half = virtual stick (relative to where the finger went down); right half = four buttons in a
 // diamond around the thumb (Y attack up-left, X special up-right, B dash down-left, A interact down-right), top
 // corners L / R, top centre +. Games with a drawn layout (touch_layout.cpp) use its buttons instead, and may make the
-// rest of the right half a second stick (P5R: the camera).
+// rest of the right half a second stick (AOT2: the camera).
 
 namespace {
 std::mutex g_in;
@@ -67,7 +67,7 @@ struct Touch {
 };
 std::vector<Touch> g_touches;
 // A quick tap still reaches the game: a button let go sooner than kMinHoldNs after it went down stays held until
-// then (some P5R menus missed taps of 100-200 ms that the game had read on several frames).
+// then (some AOT2 menus missed taps of 100-200 ms that the game had read on several frames).
 struct Latch {
     uint64_t button, until_ns;
 };

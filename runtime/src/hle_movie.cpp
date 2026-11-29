@@ -1,5 +1,5 @@
 // nn::movie at the API level. The library is the game's subsdk0, which is not recompiled: its imports land here.
-// P5R's CRI Mana Switch backend (CriVpdSwitch, main+1276000..127a000) drives its VP9 decoder like Android's
+// AOT2's CRI Mana Switch backend (CriVpdSwitch, main+1276000..127a000) drives its VP9 decoder like Android's
 // MediaCodec in asynchronous mode, from three threads:
 //   - setup: Decoder(type, format, mode, priority), CreateVp9DecoderConfigurationData(w, h, fps * 1000, md) (true
 //     on success), Configure(md) (0), RegisterClientEvents(events), Start();
@@ -127,7 +127,7 @@ void BufferCapacity(CPU& c) { c.x[0] = ld<uint64_t>(c.x[0] + kBufCapacity); }
 enum Event { kInputAvailable, kOutputAvailable, kFormatChanged, kError };
 constexpr int kInputs = 4, kMaxOutputs = 32;
 // Output slots offered to the game (GetOutputBufferSize). CriVpdSwitch keeps the pictures it took until it shows
-// them, and feeds no more input while it holds nearly all: with 8, P5R's opening film (after New Game) played ~4 s
+// them, and feeds no more input while it holds nearly all: with 8, AOT2's opening film (after New Game) played ~4 s
 // and froze ~4 s over and over, 7 of the 8 held and no input sent. With 16 it plays through at 30 pictures a second.
 // NX_MOVIE_OUTPUTS=<n> (2..32): another count.
 int output_slots() {
