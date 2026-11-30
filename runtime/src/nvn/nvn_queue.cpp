@@ -333,12 +333,49 @@ void QueueWaitSync(CPU& c) { c.x[0] = 1; }  // NVNboolean (NVNqueue*, const NVNs
 
 // ---- windows ----------------------------------------------------------------------------------------------------
 
+// NVN 13.3 (AoT2) has no nvnWindowBuilderGet{NumTextures,Texture,NumActiveTextures}: the SDK 16 driver this runtime was
+// written against does. So the builder's textures are remembered here, by SetTextures, and used when the driver has no
+// getter.
+struct HostWindowBuilder {
+    int n = 0;
+    uint64_t tex[16] = {};
+};
+std::mutex g_wb_lock;
+std::map<uint64_t, HostWindowBuilder> g_wb;
+
+void WindowBuilderSetDefaults(CPU& c) {  // (NVNwindowBuilder*)
+    std::lock_guard lk(g_wb_lock);
+    g_wb.erase(c.x[0]);
+    c.x[0] = 0;
+}
+
+void WindowBuilderSetTextures(CPU& c) {  // (NVNwindowBuilder*, int numTextures, NVNtexture* const* textures)
+    uint64_t builder = c.x[0], arr = c.x[2];
+    int n = std::max(0, std::min(int(c.x[1]), 16));
+    std::lock_guard lk(g_wb_lock);
+    auto& b = g_wb[builder];
+    b.n = n;
+    for (int k = 0; k < n; k++) b.tex[k] = arr ? ld<uint64_t>(arr + 8 * k) : 0;
+    c.x[0] = 0;
+}
+
 void WindowInitialize(CPU& c) {  // NVNboolean (NVNwindow*, const NVNwindowBuilder*)
     uint64_t guest = c.x[0], builder = c.x[1];
     auto& w = make<Window>(guest);
-    int n = int(driver(c, "nvnWindowBuilderGetNumTextures", {builder}));
-    for (int k = 0; k < n; k++) w.textures.push_back(driver(c, "nvnWindowBuilderGetTexture", {builder, uint64_t(k)}));
-    w.active = int(driver(c, "nvnWindowBuilderGetNumActiveTextures", {builder}));
+    int n = 0;
+    if (real_proc(c, "nvnWindowBuilderGetNumTextures")) {
+        n = int(driver(c, "nvnWindowBuilderGetNumTextures", {builder}));
+        for (int k = 0; k < n; k++) w.textures.push_back(driver(c, "nvnWindowBuilderGetTexture", {builder, uint64_t(k)}));
+        w.active = int(driver(c, "nvnWindowBuilderGetNumActiveTextures", {builder}));
+    } else {
+        std::lock_guard lk(g_wb_lock);
+        auto it = g_wb.find(builder);
+        if (it != g_wb.end()) {
+            n = it->second.n;
+            for (int k = 0; k < n; k++) w.textures.push_back(it->second.tex[k]);
+        }
+        w.active = n;
+    }
     if (w.active <= 0 || w.active > n) w.active = n;
     w.interval = int(driver(c, "nvnWindowBuilderGetPresentInterval", {builder}));
     log("nvn: window %llx: %d textures (%d active), present interval %d", (unsigned long long)guest, n, w.active, w.interval);
@@ -697,6 +734,8 @@ NX_HLE("nvnQueueFinish", QueueFinish);
 NX_HLE("nvnQueueFenceSync", QueueFenceSync);
 NX_HLE("nvnQueueWaitSync", QueueWaitSync);
 NX_HLE("nvnQueuePresentTexture", QueuePresentTexture);
+NX_HLE("nvnWindowBuilderSetDefaults", WindowBuilderSetDefaults);
+NX_HLE("nvnWindowBuilderSetTextures", WindowBuilderSetTextures);
 NX_HLE("nvnWindowInitialize", WindowInitialize);
 NX_HLE("nvnWindowFinalize", WindowFinalize);
 NX_HLE("nvnWindowAcquireTexture", WindowAcquireTexture);

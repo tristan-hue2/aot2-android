@@ -23,6 +23,13 @@ void glslc_fail(CPU& c) {
 
 void glslc_nop(CPU& c) { c.x[0] = 0; }
 
+// AoT2 initializes GLSLC at startup and gives up (cleans up and exits) when it reports failure. It ships precompiled
+// shaders, so report success here and only fail the actual compiles (glslc_fail) if it ever asks for one.
+void glslc_init(CPU& c) {
+    log("aot2: %s called: reporting success (compiles still fail)", hle_current_name());
+    c.x[0] = 1;
+}
+
 void fputs_logged(CPU& c) {
     static const uint64_t real = find_symbol("fputs");
     const char* s = reinterpret_cast<const char*>(c.x[0]);
@@ -39,7 +46,7 @@ void fputs_logged(CPU& c) {
 
 NX_HLE("fputs", fputs_logged);
 
-NX_HLE("glslcInitialize", glslc_fail);
+NX_HLE("glslcInitialize", glslc_init);
 NX_HLE("glslcCompile", glslc_fail);
 NX_HLE("glslcCompilePreSpecialized", glslc_fail);
 NX_HLE("glslcCompileSpecialized", glslc_fail);
