@@ -45,7 +45,17 @@ uint64_t format_table() {
             log("nvn: format table at %s", describe(m->base + off).c_str());
             return m->base + off;
         }
-    log("nvn: format table not found: every format taken as 1x1, 4 bytes");
+    log("nvn: format table not found in %s (size %llx): every format taken as 1x1, 4 bytes", m->info->name,
+        (unsigned long long)m->size);
+    // What is at AoT2's suspected offset (sdk+0xcd0d90): entries R8 (0x1), BC3 (0x44), ASTC 12x12 (0x86), 0x30 bytes
+    // each, to see how the real layout differs from the SDK 16 one this scan expects.
+    constexpr uint64_t kAot2 = 0xcd0d90;
+    if (kAot2 + 0x90 * kFormatEntry <= m->size)
+        for (uint32_t f : {0x1u, 0x44u, 0x86u}) {
+            const uint32_t* e = reinterpret_cast<const uint32_t*>(m->base + kAot2 + uint64_t(f) * kFormatEntry);
+            log("nvn: [%s+%llx] format %02x: %08x %08x %08x %08x %08x %08x", m->info->name, (unsigned long long)kAot2, f, e[0],
+                e[1], e[2], e[3], e[4], e[5]);
+        }
     return 0;
 }
 

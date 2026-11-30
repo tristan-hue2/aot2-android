@@ -119,7 +119,20 @@ NX_HLE("nvnDeviceGetProcAddress", nvn_device_get_proc_address);
 
 namespace nvn {
 
+// A null `fn` is a driver proc the SDK's loader does not have (AoT2's NVN 13.3.2 vs the SDK 16 names this runtime was
+// written against): calling it would jump to address 0. Report who asked, and answer 0, so the run goes on and the log
+// names the proc.
+static bool null_fn(CPU& c, uint64_t fn) {
+    if (fn) return false;
+    static std::atomic<int> n{0};
+    if (n.fetch_add(1) < 40)
+        log("nvn: guest_call of a null driver proc (a getter the SDK's nvnBootstrapLoader returned 0 for), from %s",
+            describe(c.x[30]).c_str());
+    return true;
+}
+
 uint64_t guest_call(CPU& c, uint64_t fn, std::initializer_list<uint64_t> args) {
+    if (null_fn(c, fn)) return 0;
     uint64_t saved[31];
     std::memcpy(saved, c.x, sizeof saved);
     size_t k = 0;
@@ -131,6 +144,7 @@ uint64_t guest_call(CPU& c, uint64_t fn, std::initializer_list<uint64_t> args) {
 }
 
 float guest_call_f(CPU& c, uint64_t fn, std::initializer_list<uint64_t> args) {
+    if (null_fn(c, fn)) return 0.0f;
     uint64_t saved[31];
     std::memcpy(saved, c.x, sizeof saved);
     V128 v0 = c.v[0];
@@ -185,6 +199,7 @@ uint64_t real_proc_slow(CPU& c, const char* name) {
         real = guest_call(c, loader, {scratch});
         cache[name] = real;
     }
+    if (!real) log("nvn: the SDK's nvnBootstrapLoader has no '%s'", name);
     {
         std::lock_guard lk(g_lock);
         write_line(("# real " + std::string(name) + " = " + describe(real)).c_str());
