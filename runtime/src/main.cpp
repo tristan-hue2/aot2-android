@@ -264,6 +264,15 @@ void boot() {
                     log("diag sym %llx: %s (imp=%d)", (unsigned long long)sym.value, sym.name, sym.imported);
             }
         }
+        {
+            const uint32_t* p2 = reinterpret_cast<const uint32_t*>(g_sdk->base + 0xa9d64);
+            log("diag sdk+a9d64: %08x %08x %08x %08x | %08x %08x %08x %08x",
+                *(p2+0), *(p2+1), *(p2+2), *(p2+3), *(p2+4), *(p2+5), *(p2+6), *(p2+7));
+            for (const auto& sym : g_sdk->symbols) {
+                if (sym.value == 0xa9d64 || sym.value == 0x3cba58)
+                    log("diag sym %llx: %s (imp=%d)", (unsigned long long)sym.value, sym.name, sym.imported);
+            }
+        }
         log("diag sdk+919010: %llx  sdk+a0a178: %llx  sdk+a0a1b8: %llx",
             (unsigned long long)ld<uint64_t>(g_sdk->base + 0x919010),
             (unsigned long long)ld<uint64_t>(g_sdk->base + 0xa0a178),
