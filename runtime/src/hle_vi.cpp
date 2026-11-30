@@ -53,6 +53,14 @@ void GetNativeWindow(CPU& c) {  // (void** out, Layer*)
 
 void nv_noop(CPU&) {}
 
+// The game's layer and display are the fake pointers above, so every nn::vi call that takes one must be HLE'd: the
+// SDK's own code would dereference it (AoT2 crashed in SetLayerScalingMode -> GetLayerIdWithValidation reading layer+0x20).
+void GetDisplayResolution(CPU& c) {  // (int* w, int* h, Display*)
+    st<int32_t>(c.x[0], 1920);
+    st<int32_t>(c.x[1], 1080);
+    c.x[0] = 0;
+}
+
 // The display's vsync: a kernel event a host thread signals every 1/60 s. The game gets it as an nn::os
 // SystemEvent (AttachSystemEvent with our read/write handles, auto clear: each wait consumes one vsync).
 std::shared_ptr<EventState> g_vsync = std::make_shared<EventState>();
@@ -90,6 +98,13 @@ NX_HLE("_ZN2nn2vi10InitializeEv", ok);
 NX_HLE("_ZN2nn2vi18OpenDefaultDisplayEPPNS0_7DisplayE", OpenDefaultDisplay);
 NX_HLE("_ZN2nn2vi11CreateLayerEPPNS0_5LayerEPNS0_7DisplayE", CreateLayer);
 NX_HLE("_ZN2nn2vi15GetNativeWindowEPPvPNS0_5LayerE", GetNativeWindow);
+NX_HLE("_ZN2nn2vi19SetLayerScalingModeEPNS0_5LayerENS0_11ScalingModeE", ok);  // the one AoT2 calls (seen in its crash log)
+NX_HLE("_ZN2nn2vi12SetLayerSizeEPNS0_5LayerEii", ok);  // the following are the usual siblings: harmless if unused
+NX_HLE("_ZN2nn2vi16SetLayerPositionEPNS0_5LayerEff", ok);
+NX_HLE("_ZN2nn2vi12DestroyLayerEPNS0_5LayerE", ok);
+NX_HLE("_ZN2nn2vi12CloseDisplayEPNS0_7DisplayE", ok);
+NX_HLE("_ZN2nn2vi8FinalizeEv", ok);
+NX_HLE("_ZN2nn2vi20GetDisplayResolutionEPiS1_PNS0_7DisplayE", GetDisplayResolution);
 NX_HLE("_ZN2nn2vi20GetDisplayVsyncEventEPNS_2os15SystemEventTypeEPNS0_7DisplayE", GetDisplayVsyncEvent);
 NX_HLE("_ZN2nv20SetGraphicsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_", nv_noop);
 NX_HLE("_ZN2nv28SetGraphicsDevtoolsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_", nv_noop);
