@@ -269,7 +269,8 @@ void boot() {
             const uint32_t* p2 = reinterpret_cast<const uint32_t*>(g_sdk->base + 0xa9d64);
             log("diag sdk+a9d64: %08x %08x %08x %08x | %08x %08x %08x %08x",
                 *(p2+0), *(p2+1), *(p2+2), *(p2+3), *(p2+4), *(p2+5), *(p2+6), *(p2+7));
-            for (const auto& sym : g_sdk->symbols) {
+            for (size_t i = 0; i < g_sdk->symbol_count; i++) {
+                const auto& sym = *(g_sdk->symbols + i);
                 if (sym.value == 0xa9d64 || sym.value == 0x3cba58)
                     log("diag sym %llx: %s (imp=%d)", (unsigned long long)sym.value, sym.name, sym.imported);
             }
