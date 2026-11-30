@@ -43,6 +43,7 @@ struct ModuleInfo {
     size_t init_count;
     const uint64_t* fini_array;
     size_t fini_count;
+    uint64_t dt_init = 0;  // DT_INIT (the module's own initializer), module-relative; 0 when the dynamic section has none
 };
 
 constexpr uint32_t R_AARCH64_ABS64 = 257;
