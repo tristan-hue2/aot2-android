@@ -24,47 +24,75 @@ struct FormatInfo {
     uint32_t block_w = 1, block_h = 1, bytes = 4;
 };
 
-// The table moves with the SDK (AOT2's 13.3.2 has it at sdk+0xcd0d90; 0xd34198 is past the end of that module, and
-// every format came out 1x1, 4 bytes). It is found by its entries: R8 (0x1) 1x1 of 1 byte, BC3 (0x44) 4x4 of 16,
-// ASTC 12x12 (0x86) 12x12. Wonder's offset is tried first.
-bool format_table_at(const LoadedModule& m, uint64_t off) {
-    if (off + uint64_t(kFormatCount) * kFormatEntry > m.size) return false;
-    auto word = [&](uint32_t format, int k) {
-        return reinterpret_cast<const uint32_t*>(m.base + off + uint64_t(format) * kFormatEntry)[k];
-    };
-    return (word(0x1, 2) & 0xFFFF) == 0x0101 && (word(0x1, 4) & 0xFF) == 1 && (word(0x44, 2) & 0xFFFF) == 0x0404 &&
-           (word(0x44, 4) & 0xFF) == 16 && (word(0x86, 2) & 0xFFFF) == 0x0C0C;
+// The table moves with the SDK, and its entries change shape (AoT2's NVN 13.3.2: 0xd34198 is past the end of that module,
+// and the SDK 16 entry layout is not found in it either). A table is described by its entry size and by where, inside an
+// entry, the block width/height and the bytes per block sit. SDK 16: 0x30 bytes, dims at +8/+9, bytes at +0x10. The
+// table is recognized by three entries every NVN has: R8 (0x1) 1x1 of 1 byte, BC3 (0x44) 4x4 of 16, ASTC 12x12 (0x86)
+// 12x12 of 16. Wonder's offset and layout are tried first, then a scan over entry sizes and byte positions.
+struct TableLayout {
+    uint64_t base = 0;
+    uint32_t stride = kFormatEntry, dims = 8, bytes = 0x10;
+};
+
+bool entry_matches(const uint8_t* t, const TableLayout& l) {
+    auto at = [&](uint32_t format, uint32_t off) { return t + uint64_t(format) * l.stride + off; };
+    return at(0x1, l.dims)[0] == 1 && at(0x1, l.dims)[1] == 1 && at(0x1, l.bytes)[0] == 1 && at(0x44, l.dims)[0] == 4 &&
+           at(0x44, l.dims)[1] == 4 && at(0x44, l.bytes)[0] == 16 && at(0x86, l.dims)[0] == 12 &&
+           at(0x86, l.dims)[1] == 12 && at(0x86, l.bytes)[0] == 16;
 }
 
-uint64_t format_table() {
+TableLayout find_table(const LoadedModule& m) {
+    const uint8_t* d = reinterpret_cast<const uint8_t*>(m.base);
+    TableLayout l;
+    l.base = kFormatTable;
+    if (l.base + uint64_t(kFormatCount) * kFormatEntry <= m.size && entry_matches(d + l.base, l)) return l;
+    for (uint32_t stride = 0x10; stride <= 0x40; stride += 4) {
+        const uint64_t span = uint64_t(0x87) * stride + stride;
+        for (uint64_t p = 0; p + span + 2 <= m.size; p++) {
+            if (d[p] != 1 || d[p + 1] != 1) continue;  // R8's block dims
+            if (d[p + 0x44 * stride] != 4 || d[p + 0x44 * stride + 1] != 4) continue;
+            if (d[p + 0x86 * stride] != 12 || d[p + 0x86 * stride + 1] != 12) continue;
+            // The entry starts somewhere in the `stride` bytes before the dims; try the bytes-per-block position.
+            for (uint32_t dims = 0; dims < stride && dims <= p; dims++) {
+                if (p - dims + span > m.size) break;
+                for (uint32_t bytes = 0; bytes < stride; bytes++) {
+                    TableLayout c{p - dims, stride, dims, bytes};
+                    if (bytes != dims && bytes != dims + 1 && entry_matches(d + c.base, c)) return c;
+                }
+            }
+        }
+    }
+    l.base = 0;
+    return l;
+}
+
+TableLayout format_table() {
     const LoadedModule* m = module_at(find_symbol("nvnBootstrapLoader"));
-    if (!m) return 0;
-    if (format_table_at(*m, kFormatTable)) return m->base + kFormatTable;
-    for (uint64_t off = 0; off + uint64_t(kFormatCount) * kFormatEntry <= m->size; off += 4)
-        if (format_table_at(*m, off)) {
-            log("nvn: format table at %s", describe(m->base + off).c_str());
-            return m->base + off;
-        }
-    log("nvn: format table not found in %s (size %llx): every format taken as 1x1, 4 bytes", m->info->name,
-        (unsigned long long)m->size);
-    // What is at AoT2's suspected offset (sdk+0xcd0d90): entries R8 (0x1), BC3 (0x44), ASTC 12x12 (0x86), 0x30 bytes
-    // each, to see how the real layout differs from the SDK 16 one this scan expects.
-    constexpr uint64_t kAot2 = 0xcd0d90;
-    if (kAot2 + 0x90 * kFormatEntry <= m->size)
-        for (uint32_t f : {0x1u, 0x44u, 0x86u}) {
-            const uint32_t* e = reinterpret_cast<const uint32_t*>(m->base + kAot2 + uint64_t(f) * kFormatEntry);
-            log("nvn: [%s+%llx] format %02x: %08x %08x %08x %08x %08x %08x", m->info->name, (unsigned long long)kAot2, f, e[0],
-                e[1], e[2], e[3], e[4], e[5]);
-        }
-    return 0;
+    TableLayout none{};
+    none.base = 0;
+    if (!m) return none;
+    TableLayout l = find_table(*m);
+    if (!l.base) {
+        log("nvn: format table not found in %s (size %llx): every format taken as 1x1, 4 bytes", m->info->name,
+            (unsigned long long)m->size);
+        return none;
+    }
+    log("nvn: format table at %s: entry %x bytes, dims at +%x, bytes per block at +%x", describe(m->base + l.base).c_str(),
+        l.stride, l.dims, l.bytes);
+    for (uint32_t f : {0x1u, 0x38u, 0x44u, 0x86u}) {
+        const uint8_t* e = reinterpret_cast<const uint8_t*>(m->base + l.base + uint64_t(f) * l.stride);
+        log("nvn: format %02x: block %ux%u, %u bytes", f, e[l.dims], e[l.dims + 1], e[l.bytes]);
+    }
+    l.base += m->base;
+    return l;
 }
 
 FormatInfo format_info(uint32_t format) {
-    static const uint64_t table = format_table();
+    static const TableLayout table = format_table();
     FormatInfo f;
-    if (!table || format >= kFormatCount) return f;
-    const uint32_t* e = reinterpret_cast<const uint32_t*>(table + uint64_t(format) * kFormatEntry);
-    uint32_t bw = e[2] & 0xFF, bh = (e[2] >> 8) & 0xFF, bytes = e[4] & 0xFF;
+    if (!table.base || format >= kFormatCount) return f;
+    const uint8_t* e = reinterpret_cast<const uint8_t*>(table.base + uint64_t(format) * table.stride);
+    uint32_t bw = e[table.dims], bh = e[table.dims + 1], bytes = e[table.bytes];
     if (bw && bh && bytes) f = {bw, bh, bytes};
     return f;
 }

@@ -16,6 +16,26 @@ const game::Info game::kInfo = {"aot2", "Attack on Titan 2", 0x0100F6C00641C000u
 
 namespace {
 
+// What the game hands GLSLC (x0 = the compile object): its first 0x180 bytes, to learn the object's layout and what the
+// game compiles at startup. Only the bytes: the pointers inside are not followed.
+void dump_object(const char* what, uint64_t p) {
+    if (p < 0x10000 || (p & 7)) return;
+    for (uint64_t k = 0; k < 0x180; k += 0x20)
+        log("aot2: %s [%llx+%03llx] %016llx %016llx %016llx %016llx", what, (unsigned long long)p, (unsigned long long)k,
+            (unsigned long long)ld<uint64_t>(p + k), (unsigned long long)ld<uint64_t>(p + k + 8),
+            (unsigned long long)ld<uint64_t>(p + k + 16), (unsigned long long)ld<uint64_t>(p + k + 24));
+}
+
+// The game compiles one shader with GLSLC while it starts, and cleans up and exits when that fails. We cannot compile
+// GLSL (only the precompiled Maxwell shaders are translated), so say it worked and leave the result empty: draws with
+// a program we know nothing about are skipped. If the game reads the result, the crash that follows shows how.
+void glslc_compile(CPU& c) {
+    log("aot2: %s called: run-time shader compilation is not supported, reporting success with no result",
+        hle_current_name());
+    dump_object("glslcCompile object", c.x[0]);
+    c.x[0] = 1;
+}
+
 void glslc_fail(CPU& c) {
     log("aot2: %s called: run-time shader compilation is not supported", hle_current_name());
     c.x[0] = 0;
@@ -47,7 +67,7 @@ void fputs_logged(CPU& c) {
 NX_HLE("fputs", fputs_logged);
 
 NX_HLE("glslcInitialize", glslc_init);
-NX_HLE("glslcCompile", glslc_fail);
+NX_HLE("glslcCompile", glslc_compile);
 NX_HLE("glslcCompilePreSpecialized", glslc_fail);
 NX_HLE("glslcCompileSpecialized", glslc_fail);
 NX_HLE("glslcFinalize", glslc_nop);
