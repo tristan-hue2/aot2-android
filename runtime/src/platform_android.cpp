@@ -15,6 +15,7 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <jni.h>
+#include <cstdio>
 #include <pthread.h>
 #include <sched.h>
 #include <signal.h>
@@ -757,6 +758,22 @@ void crash(int sig, siginfo_t* info, void* uc) {
             nx::log("CRASH(real): x%-2d %016llx %016llx %016llx %016llx", k, (unsigned long long)m.regs[k],
                     (unsigned long long)m.regs[k + 1], (unsigned long long)(k + 2 < 31 ? m.regs[k + 2] : 0),
                     (unsigned long long)(k + 3 < 31 ? m.regs[k + 3] : 0));
+        // The code around the faulting pc (0x60 bytes before, 0x20 after) and what the registers point at inside the
+        // game's modules (32 bytes as hex): enough to disassemble the failing function and to read the strings it uses
+        // offline. Only addresses inside a loaded module are read, so this cannot fault.
+        auto dump = [&](const char* what, uint64_t addr, uint64_t before, uint64_t after) {
+            const nx::LoadedModule* mod = nx::module_at(addr);
+            if (!mod || addr < before || addr - before < mod->base || addr + after > mod->base + mod->size) return;
+            char line[160];
+            for (uint64_t a = addr - before; a < addr + after; a += 0x20) {
+                int n = 0;
+                for (uint64_t k = 0; k < 0x20 && a + k < addr + after; k++)
+                    n += std::snprintf(line + n, sizeof line - n, "%02x", *reinterpret_cast<const uint8_t*>(a + k));
+                nx::log("CRASH(mem): %s %s+%llx %s", what, mod->info->name, (unsigned long long)(a - mod->base), line);
+            }
+        };
+        dump("code", m.pc, 0x60, 0x20);
+        for (int k = 0; k < 29; k++) dump("x", m.regs[k], 0, 0x20);
         nx::log_recent_events();  // the last IPC / svc calls the game made before this
     }
 #if NX_NCE

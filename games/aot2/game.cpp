@@ -33,6 +33,16 @@ void glslc_compile(CPU& c) {
     log("aot2: %s called: run-time shader compilation is not supported, reporting success with no result",
         hle_current_name());
     dump_object("glslcCompile object", c.x[0]);
+    // GLSLCcompileObject: options (0xa8 bytes), input {sources, stages, count} at +0xa8, then lastCompiledResults at +0xc0
+    // (seen in the dump: sources/stages are stack pointers at +0xa8/+0xb0, the count 1 at +0xb8, and a null at +0xc0). The
+    // game reads *lastCompiledResults right after a successful compile (it crashed reading address 0), so hand it an
+    // all-zero GLSLCoutput: size 0, no sections.
+    static const uint64_t empty = [] {
+        uint64_t a = kernel_alloc(0x1000);
+        std::memset(reinterpret_cast<void*>(a), 0, 0x1000);
+        return a;
+    }();
+    if (c.x[0] >= 0x10000) st<uint64_t>(c.x[0] + 0xc0, empty);
     c.x[0] = 1;
 }
 
