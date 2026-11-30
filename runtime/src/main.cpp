@@ -153,7 +153,8 @@ NX_HLE("__process_return", process_return);
 // ---- boot -----------------------------------------------------------------------------------------------------
 
 void boot() {
-    if (const char* t = std::getenv("NX_TRACE")) g_trace = *t == '1';
+    g_trace = true;  // AoT2 bring-up: trace IPC by default (NX_TRACE=0 turns it off)
+    if (const char* t = std::getenv("NX_TRACE")) g_trace = *t != '0';
     if (plat::setting("trace") == "1") g_trace = true;
     memory_init();
     kernel_init();

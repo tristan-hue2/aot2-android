@@ -95,6 +95,8 @@ void load_modules(const ModuleInfo* const* mods, size_t count, const std::string
 uint64_t find_symbol(const char* name);  // 0 when not found
 const LoadedModule* module_at(uint64_t addr);
 std::string describe(uint64_t addr);  // "sdk+0x1234 (symbol+0x10)"
+void note_event(const char* fmt, ...) __attribute__((format(printf, 1, 2)));  // ring of the last 64 IPC/svc events
+void log_recent_events();
 
 // ---- HLE ------------------------------------------------------------------------------------------------------
 

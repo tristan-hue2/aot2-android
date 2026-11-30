@@ -18,6 +18,7 @@
 #include <pthread.h>
 #include <sched.h>
 #include <signal.h>
+#include <ucontext.h>
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <time.h>
@@ -744,6 +745,20 @@ struct sigaction g_previous[32];  // the handlers before ours (debuggerd's)
 void crash(int sig, siginfo_t* info, void* uc) {
     if ((sig == SIGSEGV || sig == SIGBUS) && nx::plat::write_watch_fault(info->si_addr)) return;  // write_watch.cpp
     nx::log("CRASH: signal %d, fault address %p", sig, info->si_addr);
+    {
+        // The REAL faulting context, straight from the signal (the CPU snapshot below is the last HLE call's and can be
+        // stale when the fault is not inside a loaded module, e.g. a jump to address 0).
+        auto* u = static_cast<ucontext_t*>(uc);
+        const auto& m = u->uc_mcontext;
+        nx::log("CRASH(real): pc %llx (%s)  lr %llx (%s)  sp %llx  fp %llx", (unsigned long long)m.pc, nx::describe(m.pc).c_str(),
+                (unsigned long long)m.regs[30], nx::describe(m.regs[30]).c_str(), (unsigned long long)m.sp,
+                (unsigned long long)m.regs[29]);
+        for (int k = 0; k < 31; k += 4)
+            nx::log("CRASH(real): x%-2d %016llx %016llx %016llx %016llx", k, (unsigned long long)m.regs[k],
+                    (unsigned long long)m.regs[k + 1], (unsigned long long)(k + 2 < 31 ? m.regs[k + 2] : 0),
+                    (unsigned long long)(k + 3 < 31 ? m.regs[k + 3] : 0));
+        nx::log_recent_events();  // the last IPC / svc calls the game made before this
+    }
 #if NX_NCE
     // In the game's own code: its registers are in the signal's context, not in the thread's CPU.
     if (nx::self_thread()) {

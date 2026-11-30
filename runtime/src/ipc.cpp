@@ -155,6 +155,7 @@ uint32_t ipc_request(CPU& c, uint32_t handle, uint64_t buf, uint64_t) {
         ctx.in_size = ndata * 4;
         if (g_trace) log("ipc: tipc %s cmd %u", sess->svc->name.c_str(), ctx.cmd);
         uint32_t rc = sess->svc->handle(ctx);
+        note_event("tipc %s cmd %u -> rc %x", sess->svc->name.c_str(), ctx.cmd, rc);
         for (auto& o : ctx.out_objects) ctx.out_move.push_back(new_session_handle(o));
         std::memset(w, 0, 0x100);
         bool has_special = !ctx.out_copy.empty() || !ctx.out_move.empty();
@@ -246,6 +247,7 @@ uint32_t ipc_request(CPU& c, uint32_t handle, uint64_t buf, uint64_t) {
             }
         }
         rc = target->handle(ctx);
+        note_event("ipc %s cmd %u type %u -> rc %x", target->name.c_str(), ctx.cmd, ctx.type, rc);
     }
 
     {

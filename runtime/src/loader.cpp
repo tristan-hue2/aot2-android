@@ -218,6 +218,26 @@ const LoadedModule* module_at(uint64_t addr) {
     return nullptr;
 }
 
+// Ring of the last 64 IPC/svc events, printed by the crash handler (bring-up aid: what did the game do right before it died?).
+namespace {
+char g_events[64][160];
+std::atomic<uint32_t> g_event_n{0};
+}  // namespace
+
+void note_event(const char* fmt, ...) {
+    uint32_t i = g_event_n.fetch_add(1) & 63;
+    va_list ap;
+    va_start(ap, fmt);
+    std::vsnprintf(g_events[i], sizeof g_events[i], fmt, ap);
+    va_end(ap);
+}
+
+void log_recent_events() {
+    uint32_t n = g_event_n.load();
+    log("last events (oldest first):");
+    for (uint32_t k = n > 64 ? n - 64 : 0; k < n; k++) log("  #%u %s", k, g_events[k & 63]);
+}
+
 std::string describe(uint64_t addr) {
     char buf[512];
     if (addr - kThunkBase < kThunkSize) {

@@ -480,6 +480,8 @@ static void write_meminfo(uint64_t p, const VmInfo& v) {
 
 static void svc_impl(CPU& c, uint32_t imm, uint64_t pc) {
     if (g_trace) log("svc %#x from %s", imm, describe(pc).c_str());
+    note_event("svc %#x from %s x0=%llx x1=%llx x2=%llx", imm, describe(pc).c_str(), (unsigned long long)c.x[0],
+               (unsigned long long)c.x[1], (unsigned long long)c.x[2]);
     uint32_t rc = 0;
     switch (imm) {
         case 0x01: {  // SetHeapSize(size) -> addr
